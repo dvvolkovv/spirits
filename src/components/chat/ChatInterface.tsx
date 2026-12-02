@@ -314,7 +314,8 @@ const StreamingMessage = React.memo(({
 
   return (
     <div className="flex justify-start" style={{ transform: 'translateZ(0)', willChange: 'contents' }}>
-      <div className="max-w-lg sm:max-w-xl md:max-w-2xl lg:max-w-3xl px-4 py-2 rounded-2xl bg-white text-gray-900 shadow-sm rounded-bl-md relative transition-all duration-200">
+      {/* min-w-0 — как у пузыря в ленте ниже (bubbleWidthWiring.test.ts). */}
+      <div className="max-w-lg sm:max-w-xl md:max-w-2xl lg:max-w-3xl min-w-0 px-4 py-2 rounded-2xl bg-white text-gray-900 shadow-sm rounded-bl-md relative transition-all duration-200">
         <div className="min-h-[24px]">
           {/* Шаги — над текстом; пока нет ни шагов, ни текста — «Думает · N с». */}
           {activity && (activity.steps.length > 0 || !content) && <LiveActivity activity={activity} />}
@@ -3246,12 +3247,16 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               message.type === 'user' ? 'justify-end' : 'justify-start'
             )}
           >
+            {/* min-w-0: пузырь — flex-элемент, без него он не сжимается уже
+                своего содержимого, и markdown-таблица растягивала его за край
+                экрана — вся лента листалась вбок (bubbleWidthWiring.test.ts).
+                С ним таблица и код прокручиваются внутри пузыря. */}
             <div
               className={clsx(
                 'px-4 py-2 rounded-2xl',
                 message.type === 'user'
                   ? 'max-w-xs sm:max-w-md bg-forest-600 text-white rounded-br-md'
-                  : 'max-w-lg sm:max-w-xl md:max-w-2xl lg:max-w-3xl bg-white text-gray-900 shadow-sm rounded-bl-md relative'
+                  : 'max-w-lg sm:max-w-xl md:max-w-2xl lg:max-w-3xl min-w-0 bg-white text-gray-900 shadow-sm rounded-bl-md relative'
               )}
             >
               {message.type === 'assistant' && message.messageType === 'image' ? (
