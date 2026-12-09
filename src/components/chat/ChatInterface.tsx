@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { resolveLanguage } from '../../i18n/languages';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Send, Paperclip, Mic, RotateCcw, Copy, Check, Trash2, MessageSquare, Plus, ChevronDown, Coins, Eraser, X, Phone, MoreHorizontal, Images, ListChecks } from 'lucide-react';
+import { Send, Paperclip, Mic, RotateCcw, Copy, Check, Trash2, MessageSquare, Plus, ChevronDown, Coins, Eraser, X, Phone, MoreHorizontal, Images, ListChecks, Paintbrush } from 'lucide-react';
 import { clsx } from 'clsx';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -70,7 +70,8 @@ import { createChunkDecoder } from '../../utils/streamDecoder';
 import ChatImageAttachment from './ChatImageAttachment';
 import { imageAttachmentPreview } from './attachmentPreview';
 import { ContextResetDivider } from './ContextResetDivider';
-import { parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, type ResetMark } from './contextReset';
+import { parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, markAfterClear, type ResetMark } from './contextReset';
+import { redrawTargetId } from './redraw';
 import { withAbortTimeout } from '../../utils/abortTimeout';
 
 interface Assistant {
@@ -759,6 +760,15 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   // Карточку вопроса можно нажать, только когда отправка пойдёт сразу: ответ
   // в очередь посреди чужого хода выглядел бы как проглоченный.
   const askLive = !sendBlocked && !streamingMessageId && !historyLoading;
+  // «Перерисовать» под последним ответом с картинкой (redraw.ts): отправка —
+  // как у карточки вопроса, только когда пойдёт сразу (askLive). Над чертой —
+  // нет: ассистент эту картинку уже не помнит.
+  const redrawId = useMemo(() => {
+    if (!askLive) return null;
+    const id = redrawTargetId(messages);
+    if (id === null) return null;
+    return resetDividerAt === null || resetDividerAt <= messages.length - 1 ? id : null;
+  }, [askLive, messages, resetDividerAt]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -2018,34 +2028,52 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       remoteTurnActive, remoteOverride, resettingContext]);
 
   const handleClearChat = async () => {
-    // Пока ставится точка «Чистого листа», не чистим: два запроса к одной
-    // ленте разом, и ответ reset-context вернул бы якорь на стёртое сообщение.
-    if (resettingContext) return;
-    if (window.confirm(t('chat.clear_confirm'))) {
-      // Очередь относится к истории, которую сейчас стираем — без этого она
-      // досылалась бы через секунду и воскрешала «стёртую» реплику с ответом.
-      applyQueued(() => []);
-      setMessages([]);
-      // Над приветствием отделять нечего: черту снимаем (afterId null — лента
-      // была пуста), точку держим. Опрос принесёт ту же точку, и
-      // mergePolledReset оставит эту метку, а не вернёт черту по времени.
-      setResetMark(prev => (prev ? { at: prev.at, afterId: null } : prev));
-      if (selectedAssistant) {
-        localStorage.removeItem(getChatStorageKey(selectedAssistant.id));
-        try {
-          await apiClient.delete(`/webhook/chat/history?assistantId=${selectedAssistant.id}`);
-        } catch (error) {
-          console.error('Failed to delete chat history from server:', error);
+    // Очистка ставит точку отсчёта (бэклог 08a841bc), поэтому гаснет там же,
+    // где «Чистый лист» (freshBlocked — в том числе ход на другом устройстве и
+    // точка, которая сейчас ставится): ход, договоривший со старой памятью,
+    // лёг бы после новой точки — в новую память. Бэк в этом случае отвечает 409.
+    if (freshBlocked || sendingRef.current || flushingRef.current) return;
+    if (!window.confirm(t('chat.clear_confirm'))) return;
+    // Очередь относится к истории, которую сейчас стираем — без этого она
+    // досылалась бы через секунду и воскрешала «стёртую» реплику с ответом.
+    applyQueued(() => []);
+    const assistantId = selectedAssistant?.id;
+    let clearedAt: Date | null | undefined;
+    if (assistantId != null) {
+      // Сначала сервер, потом лента: на 409 (ход начался, пока опрос
+      // active-turn о нём не знал) лента должна остаться. Пока запрос в пути,
+      // опрос новую точку без якоря не сливает — как у «Чистого листа».
+      resettingRef.current = true;
+      setResettingContext(true);
+      try {
+        const response = await apiClient.delete(`/webhook/chat/history?assistantId=${assistantId}`);
+        if (response.status === 409) {
+          toast.error(t('chat.busy_try_later'));
+          return;
         }
+        // Точку очистка отдаёт в ответе — по ней метка без черты (markAfterClear).
+        const body = response.ok ? await response.json().catch(() => null) : null;
+        clearedAt = parseContextResetAt(body?.resetAt);
+      } catch (error) {
+        console.error('Failed to delete chat history from server:', error);
+      } finally {
+        resettingRef.current = false;
+        setResettingContext(false);
       }
-      if (welcomeMessage) {
-        setMessages([{
-          id: generateMessageId(),
-          type: 'assistant',
-          content: welcomeMessage,
-          timestamp: new Date()
-        }]);
-      }
+      localStorage.removeItem(getChatStorageKey(assistantId));
+      // Ассистента за время запроса сменили — лента и метка на экране уже не его.
+      if (selectedAssistantIdRef.current !== assistantId) return;
+    }
+    setMessages([]);
+    // Над приветствием отделять нечего: черты нет (afterId null — лента пуста).
+    setResetMark(prev => markAfterClear(prev ? { at: prev.at, afterId: null } : prev, clearedAt));
+    if (welcomeMessage) {
+      setMessages([{
+        id: generateMessageId(),
+        type: 'assistant',
+        content: welcomeMessage,
+        timestamp: new Date()
+      }]);
     }
   };
 
@@ -3127,7 +3155,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 </button>
                 <button
                   onClick={handleClearChat}
-                  disabled={resettingContext}
+                  disabled={freshBlocked}
                   className="hidden sm:block p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
                   title={t('chat.clear_title')}
                 >
@@ -3197,7 +3225,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                       <button
                         role="menuitem"
                         onClick={() => { setShowChatActions(false); handleClearChat(); }}
-                        disabled={resettingContext}
+                        disabled={freshBlocked}
                         className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -3481,6 +3509,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                     isKnown={listen.isKnown}
                     onToggle={listen.toggle}
                   />
+                )}
+                {/* Тот же путь, что у ответа из карточки вопроса: замок от
+                    двойного нажатия, очередь и проверка удалённого хода. */}
+                {message.id === redrawId && (
+                  <button
+                    type="button"
+                    onClick={() => { void handleAskAnswer(t('chat.redraw_request')); }}
+                    className="inline-flex items-center gap-1 text-gray-400 hover:text-forest-600 transition-colors"
+                    title={t('chat.redraw_title')}
+                  >
+                    <Paintbrush className="w-3.5 h-3.5" /> {t('chat.redraw')}
+                  </button>
                 )}
               </div>
             </div>

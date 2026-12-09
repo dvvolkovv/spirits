@@ -126,3 +126,23 @@ export function mergePolledReset(
   if (prev && at <= prev.at.getTime()) return prev;
   return { at: polled };
 }
+
+/**
+ * Точка из ответа «Очистить чат» (DELETE chat/history ставит её с бэклога
+ * 08a841bc: иначе ассистент помнил стёртый разговор). Лента после очистки
+ * пуста — всё, что в ней появится, после точки, и черты нет (afterId null).
+ * Без этой метки опрос принёс бы новую точку без якоря, и при отстающих часах
+ * клиента черта встала бы под приветствием.
+ * - точки в ответе нет (бэк до выката, сбой точки) или дата битая — прежняя
+ *   метка;
+ * - старшая точка — прежняя метка: точка только вперёд;
+ * - та же или новее — метка без черты, даже если опрос успел принести её без
+ *   якоря.
+ */
+export function markAfterClear(prev: ResetMark | null, clearedAt: Date | null | undefined): ResetMark | null {
+  if (!clearedAt) return prev;
+  const at = clearedAt.getTime();
+  if (!Number.isFinite(at)) return prev;
+  if (prev && at < prev.at.getTime()) return prev;
+  return { at: clearedAt, afterId: null };
+}
