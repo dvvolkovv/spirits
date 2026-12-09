@@ -126,3 +126,8 @@ export function mergePolledReset(
   if (prev && at <= prev.at.getTime()) return prev;
   return { at: polled };
 }
+
+/** Заглушка под красный тест. */
+export function markAfterClear(prev: ResetMark | null, _clearedAt: Date | null | undefined): ResetMark | null {
+  return prev;
+}

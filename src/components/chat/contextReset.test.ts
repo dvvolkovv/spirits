@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { markFromHistory, mergePolledReset, parseContextResetAt, resetDividerIndex, type ResetMark } from './contextReset';
+import { markAfterClear, markFromHistory, mergePolledReset, parseContextResetAt, resetDividerIndex, type ResetMark } from './contextReset';
 
 const R = new Date('2026-11-17T00:00:00Z');
 const m = (id: string, iso: string) => ({ id, timestamp: new Date(iso) });
@@ -165,5 +165,37 @@ describe('markFromHistory: точка из первой загрузки ист�
     expect(resetDividerIndex(loaded, mark)).toBe(2);
     const afterSend = [...loaded, m('loc-1', '2026-11-16T23:59:50Z')];
     expect(resetDividerIndex(afterSend, mark)).toBe(2);
+  });
+});
+
+/**
+ * «Очистить чат» тоже ставит точку (бэклог 08a841bc, бэк отдаёт её в ответе
+ * DELETE chat/history). Лента после очистки пуста — всё в ней после точки,
+ * черты нет. Без метки из ответа опрос принёс бы новую точку без якоря, и при
+ * отстающих часах клиента черта встала бы под приветствием.
+ */
+describe('markAfterClear: точка из ответа «Очистить чат»', () => {
+  const later = new Date(R.getTime() + 60_000);
+
+  it('точка в ответе — метка без черты (afterId null)', () => {
+    expect(markAfterClear(null, later)).toStrictEqual({ at: later, afterId: null });
+    expect(markAfterClear({ at: R, afterId: null }, later)).toStrictEqual({ at: later, afterId: null });
+  });
+  it('опрос успел принести ту же точку без якоря — черту всё равно снимаем', () => {
+    expect(markAfterClear({ at: later }, later)).toStrictEqual({ at: later, afterId: null });
+  });
+  it('точки в ответе нет (бэк до выката, сбой точки) — прежняя метка', () => {
+    const prev: ResetMark = { at: R, afterId: null };
+    expect(markAfterClear(prev, null)).toBe(prev);
+    expect(markAfterClear(prev, undefined)).toBe(prev);
+    expect(markAfterClear(null, null)).toBeNull();
+  });
+  it('старшая точка — прежняя метка: точка только вперёд', () => {
+    const prev: ResetMark = { at: later, afterId: null };
+    expect(markAfterClear(prev, R)).toBe(prev);
+  });
+  it('битая дата — прежняя метка', () => {
+    const prev: ResetMark = { at: R, afterId: null };
+    expect(markAfterClear(prev, new Date('не дата'))).toBe(prev);
   });
 });

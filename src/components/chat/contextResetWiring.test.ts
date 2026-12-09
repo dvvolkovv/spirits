@@ -56,7 +56,7 @@ describe('«Чистый лист» — точка отсчёта (провод�
   it('импорты из contextReset и черта', () => {
     expect(src).toContain("import { ContextResetDivider } from './ContextResetDivider';");
     expect(src).toMatch(
-      /import \{ parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, type ResetMark \} from '\.\/contextReset';/,
+      /import \{ parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, markAfterClear, type ResetMark \} from '\.\/contextReset';/,
     );
     expect(src).toContain('const [resetMark, setResetMark] = useState<ResetMark | null>(null);');
     expect(src).toContain('const [resettingContext, setResettingContext] = useState(false);');
@@ -326,6 +326,17 @@ describe('«Чистый лист» — соседние пути отправк
     expect(src.slice(desk, desk + 200)).toContain('disabled={resettingContext}');
     const menu = src.indexOf('handleClearChat(); }}');
     expect(src.slice(menu, menu + 200)).toContain('disabled={resettingContext}');
+  });
+
+  it('«Очистить чат»: точку из ответа DELETE — в метку без черты, и только для того же ассистента', () => {
+    const b = body('const handleClearChat = async () => {');
+    const del = b.indexOf('await apiClient.delete(`/webhook/chat/history?assistantId=${assistantId}`)');
+    expect(del).toBeGreaterThan(-1);
+    const after = b.slice(del);
+    expect(after).toContain('parseContextResetAt(body?.resetAt)');
+    expect(after).toMatch(/if \(selectedAssistantIdRef\.current === assistantId\) \{\s*setResetMark\(prev => markAfterClear\(prev, clearedAt\)\);/);
+    // Ответ без тела или не JSON — не ошибка очистки.
+    expect(after).toContain('.json().catch(() => null)');
   });
 
   it('?say= во время точки ложится в очередь, а не уходит со старой памятью', () => {
