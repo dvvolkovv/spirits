@@ -2028,43 +2028,52 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       remoteTurnActive, remoteOverride, resettingContext]);
 
   const handleClearChat = async () => {
-    // Пока ставится точка «Чистого листа», не чистим: два запроса к одной
-    // ленте разом, и ответ reset-context вернул бы якорь на стёртое сообщение.
-    if (resettingContext) return;
-    if (window.confirm(t('chat.clear_confirm'))) {
-      // Очередь относится к истории, которую сейчас стираем — без этого она
-      // досылалась бы через секунду и воскрешала «стёртую» реплику с ответом.
-      applyQueued(() => []);
-      setMessages([]);
-      // Над приветствием отделять нечего: черту снимаем (afterId null — лента
-      // была пуста), точку держим. Опрос принесёт ту же точку, и
-      // mergePolledReset оставит эту метку, а не вернёт черту по времени.
-      setResetMark(prev => (prev ? { at: prev.at, afterId: null } : prev));
-      if (selectedAssistant) {
-        const assistantId = selectedAssistant.id;
-        localStorage.removeItem(getChatStorageKey(assistantId));
-        try {
-          const response = await apiClient.delete(`/webhook/chat/history?assistantId=${assistantId}`);
-          // Очистка ставит точку отсчёта (бэклог 08a841bc) и отдаёт её — берём
-          // в метку без черты, пока опрос не принёс её без якоря. Ассистента
-          // за время запроса могли сменить: тогда метка не его.
-          const body = response.ok ? await response.json().catch(() => null) : null;
-          const clearedAt = parseContextResetAt(body?.resetAt);
-          if (selectedAssistantIdRef.current === assistantId) {
-            setResetMark(prev => markAfterClear(prev, clearedAt));
-          }
-        } catch (error) {
-          console.error('Failed to delete chat history from server:', error);
+    // Очистка ставит точку отсчёта (бэклог 08a841bc), поэтому гаснет там же,
+    // где «Чистый лист» (freshBlocked — в том числе ход на другом устройстве и
+    // точка, которая сейчас ставится): ход, договоривший со старой памятью,
+    // лёг бы после новой точки — в новую память. Бэк в этом случае отвечает 409.
+    if (freshBlocked || sendingRef.current || flushingRef.current) return;
+    if (!window.confirm(t('chat.clear_confirm'))) return;
+    // Очередь относится к истории, которую сейчас стираем — без этого она
+    // досылалась бы через секунду и воскрешала «стёртую» реплику с ответом.
+    applyQueued(() => []);
+    const assistantId = selectedAssistant?.id;
+    let clearedAt: Date | null | undefined;
+    if (assistantId != null) {
+      // Сначала сервер, потом лента: на 409 (ход начался, пока опрос
+      // active-turn о нём не знал) лента должна остаться. Пока запрос в пути,
+      // опрос новую точку без якоря не сливает — как у «Чистого листа».
+      resettingRef.current = true;
+      setResettingContext(true);
+      try {
+        const response = await apiClient.delete(`/webhook/chat/history?assistantId=${assistantId}`);
+        if (response.status === 409) {
+          toast.error(t('chat.busy_try_later'));
+          return;
         }
+        // Точку очистка отдаёт в ответе — по ней метка без черты (markAfterClear).
+        const body = response.ok ? await response.json().catch(() => null) : null;
+        clearedAt = parseContextResetAt(body?.resetAt);
+      } catch (error) {
+        console.error('Failed to delete chat history from server:', error);
+      } finally {
+        resettingRef.current = false;
+        setResettingContext(false);
       }
-      if (welcomeMessage) {
-        setMessages([{
-          id: generateMessageId(),
-          type: 'assistant',
-          content: welcomeMessage,
-          timestamp: new Date()
-        }]);
-      }
+      localStorage.removeItem(getChatStorageKey(assistantId));
+      // Ассистента за время запроса сменили — лента и метка на экране уже не его.
+      if (selectedAssistantIdRef.current !== assistantId) return;
+    }
+    setMessages([]);
+    // Над приветствием отделять нечего: черты нет (afterId null — лента пуста).
+    setResetMark(prev => markAfterClear(prev ? { at: prev.at, afterId: null } : prev, clearedAt));
+    if (welcomeMessage) {
+      setMessages([{
+        id: generateMessageId(),
+        type: 'assistant',
+        content: welcomeMessage,
+        timestamp: new Date()
+      }]);
     }
   };
 
@@ -3146,7 +3155,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 </button>
                 <button
                   onClick={handleClearChat}
-                  disabled={resettingContext}
+                  disabled={freshBlocked}
                   className="hidden sm:block p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
                   title={t('chat.clear_title')}
                 >
@@ -3216,7 +3225,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                       <button
                         role="menuitem"
                         onClick={() => { setShowChatActions(false); handleClearChat(); }}
-                        disabled={resettingContext}
+                        disabled={freshBlocked}
                         className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
                       >
                         <Trash2 className="w-4 h-4" />

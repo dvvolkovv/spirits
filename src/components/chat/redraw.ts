@@ -4,12 +4,14 @@
  * человек сам писал, что не так. Кнопка шлёт ассистенту готовую просьбу
  * исправить искажения — он решает сам, править картинку или рисовать заново.
  *
- * Картинку генерации узнаём по бакету: generate/edit/compose/banner кладут её
- * в linkeon-assets/images (spirits_back MiscService.uploadAssetImage) — и в
- * тексте ответа она стоит ссылкой, обычно ![](url). Загрузки человека
- * (/webhook/chat-uploads/…) и чужие картинки под кнопку не попадают.
+ * Картинку генерации узнаём по имени в бакете: generate/edit/compose/banner
+ * кладут её в linkeon-assets/images/<время>-<случайное> (spirits_back
+ * MiscService.uploadAssetImage) — и в тексте ответа она стоит ссылкой, обычно
+ * ![](url). В тот же каталог с меткой в имени (images/bodygraph-…) ложится
+ * бодиграф Райи — точную схему не «перерисовывают», под ним кнопки нет.
+ * Загрузки человека (/webhook/chat-uploads/…) и чужие картинки тоже мимо.
  */
-const GENERATED_IMAGE_RE = /\/linkeon-assets\/images\/[^\s)"'<>]+\.(?:png|jpe?g|webp)/i;
+const GENERATED_IMAGE_RE = /\/linkeon-assets\/images\/\d{13}-[a-z0-9]{1,8}\.(?:png|jpe?g|webp)/i;
 
 export const hasGeneratedImage = (content: string): boolean => GENERATED_IMAGE_RE.test(content);
 
