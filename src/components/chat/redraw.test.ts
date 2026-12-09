@@ -14,6 +14,9 @@ describe('hasGeneratedImage: картинка генерации Linkeon в те
     expect(hasGeneratedImage(IMG.replace('.jpg', '.png'))).toBe(true);
     expect(hasGeneratedImage(IMG.replace('.jpg', '.webp'))).toBe(true);
   });
+  it('бодиграф Райи (ключ с меткой bodygraph-) — не генерация: точную схему не «перерисовывают»', () => {
+    expect(hasGeneratedImage('![](https://my.linkeon.io/smm-media/linkeon-assets/images/bodygraph-1796199410047-g3tdyx.png)')).toBe(false);
+  });
   it('без картинки генерации — нет: загрузка человека, чужая картинка, просто текст', () => {
     expect(hasGeneratedImage('📎 [photo.jpg](/webhook/chat-uploads/3657f49f-a84a-43d8-bd5c-d9053ac6e52d)')).toBe(false);
     expect(hasGeneratedImage('![](https://example.com/cat.png)')).toBe(false);

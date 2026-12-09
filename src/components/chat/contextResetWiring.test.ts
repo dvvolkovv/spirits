@@ -313,30 +313,41 @@ describe('«Чистый лист» — соседние пути отправк
     );
   });
 
-  it('очистка ленты снимает якорь, а пока ставится точка — не чистит', () => {
+  it('очистка: не во время хода и не пока ставится точка; обе кнопки гаснут так же', () => {
     const b = body('const handleClearChat = async () => {');
-    const guard = b.indexOf('if (resettingContext) return;');
+    // freshBlocked включает resettingContext (sendBlocked) и ход где угодно:
+    // очистка ставит точку (бэклог 08a841bc), и ход, договоривший со старой
+    // памятью, лёг бы после неё — в новую память.
+    const guard = b.indexOf('if (freshBlocked || sendingRef.current || flushingRef.current) return;');
     expect(guard).toBeGreaterThan(-1);
     expect(guard).toBeLessThan(b.indexOf('window.confirm('));
-    const clear = b.indexOf('setMessages([]);');
-    const unanchor = b.indexOf('setResetMark(prev => (prev ? { at: prev.at, afterId: null } : prev));');
-    expect(unanchor).toBeGreaterThan(clear);
     // Обе кнопки очистки: в ряду шапки и в меню «⋯».
     const desk = src.indexOf('onClick={handleClearChat}');
-    expect(src.slice(desk, desk + 200)).toContain('disabled={resettingContext}');
+    expect(src.slice(desk, desk + 200)).toContain('disabled={freshBlocked}');
     const menu = src.indexOf('handleClearChat(); }}');
-    expect(src.slice(menu, menu + 200)).toContain('disabled={resettingContext}');
+    expect(src.slice(menu, menu + 200)).toContain('disabled={freshBlocked}');
   });
 
-  it('«Очистить чат»: точку из ответа DELETE — в метку без черты, и только для того же ассистента', () => {
+  it('«Очистить чат»: сначала сервер, потом лента; 409 — лента цела, тост «занято»', () => {
     const b = body('const handleClearChat = async () => {');
     const del = b.indexOf('await apiClient.delete(`/webhook/chat/history?assistantId=${assistantId}`)');
     expect(del).toBeGreaterThan(-1);
+    expect(del).toBeLessThan(b.indexOf('setMessages([]);'));
     const after = b.slice(del);
-    expect(after).toContain('parseContextResetAt(body?.resetAt)');
-    expect(after).toMatch(/if \(selectedAssistantIdRef\.current === assistantId\) \{\s*setResetMark\(prev => markAfterClear\(prev, clearedAt\)\);/);
-    // Ответ без тела или не JSON — не ошибка очистки.
-    expect(after).toContain('.json().catch(() => null)');
+    expect(after).toMatch(/if \(response\.status === 409\) \{\s*toast\.error\(t\('chat\.busy_try_later'\)\);\s*return;\s*\}/);
+    // Пока запрос в пути, опрос новую точку без якоря не сливает (как у «Чистого листа»).
+    expect(b).toMatch(/resettingRef\.current = true;\s*setResettingContext\(true\);/);
+    expect(b).toMatch(/finally \{\s*resettingRef\.current = false;\s*setResettingContext\(false\);\s*\}/);
+  });
+
+  it('«Очистить чат»: точку из ответа — в метку без черты, и только если ассистент тот же', () => {
+    const b = body('const handleClearChat = async () => {');
+    expect(b).toContain('parseContextResetAt(body?.resetAt)');
+    expect(b).toContain('.json().catch(() => null)');
+    const switched = b.indexOf('if (selectedAssistantIdRef.current !== assistantId) return;');
+    expect(switched).toBeGreaterThan(-1);
+    expect(switched).toBeLessThan(b.indexOf('setMessages([]);'));
+    expect(b).toContain('setResetMark(prev => markAfterClear(prev ? { at: prev.at, afterId: null } : prev, clearedAt));');
   });
 
   it('?say= во время точки ложится в очередь, а не уходит со старой памятью', () => {
