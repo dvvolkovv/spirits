@@ -171,8 +171,9 @@ describe('«Чистый лист» — точка отсчёта (провод�
   });
 
   it('кнопка в шапке и пункт меню неактивны по freshBlocked', () => {
-    // ровно два места: renderFreshButton и пункт меню «⋯»
-    expect((src.match(/disabled=\{freshBlocked\}/g) || []).length).toBe(2);
+    // ровно четыре места: renderFreshButton и пункт меню «⋯» — и так же обе
+    // кнопки «Очистить чат» (очистка тоже ставит точку, бэклог 08a841bc)
+    expect((src.match(/disabled=\{freshBlocked\}/g) || []).length).toBe(4);
     const btnAt = src.indexOf('const renderFreshButton = (testId: string, wrapperClass: string) => (');
     expect(btnAt).toBeGreaterThan(-1);
     const btn = src.slice(btnAt, src.indexOf('const renderCallButton', btnAt));
