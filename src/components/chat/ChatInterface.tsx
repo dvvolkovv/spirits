@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { resolveLanguage } from '../../i18n/languages';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Send, Paperclip, Mic, RotateCcw, Copy, Check, Trash2, MessageSquare, Plus, ChevronDown, Coins, Eraser, X, Phone, MoreHorizontal, Images, ListChecks } from 'lucide-react';
+import { Send, Paperclip, Mic, RotateCcw, Copy, Check, Trash2, MessageSquare, Plus, ChevronDown, Coins, Eraser, X, Phone, MoreHorizontal, Images, ListChecks, Paintbrush } from 'lucide-react';
 import { clsx } from 'clsx';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -71,6 +71,7 @@ import ChatImageAttachment from './ChatImageAttachment';
 import { imageAttachmentPreview } from './attachmentPreview';
 import { ContextResetDivider } from './ContextResetDivider';
 import { parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, markAfterClear, type ResetMark } from './contextReset';
+import { redrawTargetId } from './redraw';
 import { withAbortTimeout } from '../../utils/abortTimeout';
 
 interface Assistant {
@@ -759,6 +760,15 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   // Карточку вопроса можно нажать, только когда отправка пойдёт сразу: ответ
   // в очередь посреди чужого хода выглядел бы как проглоченный.
   const askLive = !sendBlocked && !streamingMessageId && !historyLoading;
+  // «Перерисовать» под последним ответом с картинкой (redraw.ts): отправка —
+  // как у карточки вопроса, только когда пойдёт сразу (askLive). Над чертой —
+  // нет: ассистент эту картинку уже не помнит.
+  const redrawId = useMemo(() => {
+    if (!askLive) return null;
+    const id = redrawTargetId(messages);
+    if (id === null) return null;
+    return resetDividerAt === null || resetDividerAt <= messages.length - 1 ? id : null;
+  }, [askLive, messages, resetDividerAt]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -3490,6 +3500,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                     isKnown={listen.isKnown}
                     onToggle={listen.toggle}
                   />
+                )}
+                {/* Тот же путь, что у ответа из карточки вопроса: замок от
+                    двойного нажатия, очередь и проверка удалённого хода. */}
+                {message.id === redrawId && (
+                  <button
+                    type="button"
+                    onClick={() => { void handleAskAnswer(t('chat.redraw_request')); }}
+                    className="inline-flex items-center gap-1 text-gray-400 hover:text-forest-600 transition-colors"
+                    title={t('chat.redraw_title')}
+                  >
+                    <Paintbrush className="w-3.5 h-3.5" /> {t('chat.redraw')}
+                  </button>
                 )}
               </div>
             </div>

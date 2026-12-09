@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { hasGeneratedImage, redrawTargetId } from './redraw';
 
 const IMG = 'https://my.linkeon.io/smm-media/linkeon-assets/images/1796199410047-g3tdyx.jpg';
@@ -37,5 +39,30 @@ describe('redrawTargetId: под каким ответом «Перерисов�
   });
   it('пустая лента — нет', () => {
     expect(redrawTargetId([])).toBeNull();
+  });
+});
+
+describe('«Перерисовать» в ленте (проводка)', () => {
+  const src = readFileSync(join(__dirname, 'ChatInterface.tsx'), 'utf8');
+
+  it('кнопка — только под ответом redrawId, шлёт просьбу путём карточки вопроса', () => {
+    const at = src.indexOf('{message.id === redrawId && (');
+    expect(at).toBeGreaterThan(-1);
+    const btn = src.slice(at, at + 600);
+    expect(btn).toContain("onClick={() => { void handleAskAnswer(t('chat.redraw_request')); }}");
+    expect(btn).toContain("title={t('chat.redraw_title')}");
+    expect(btn).toContain("{t('chat.redraw')}");
+  });
+
+  it('только когда отправка пойдёт сразу и не над чертой', () => {
+    expect(src).toMatch(/const redrawId = useMemo\(\(\) => \{\s*if \(!askLive\) return null;/);
+    expect(src).toContain('return resetDividerAt === null || resetDividerAt <= messages.length - 1 ? id : null;');
+  });
+
+  it('ключи есть во всех локалях', () => {
+    for (const lang of ['ru', 'en', 'es', 'de', 'fr', 'zh', 'pt']) {
+      const j = JSON.parse(readFileSync(join(__dirname, '../../i18n/locales', `${lang}.json`), 'utf8'));
+      for (const k of ['redraw', 'redraw_title', 'redraw_request']) expect(j.chat[k], `${lang}.chat.${k}`).toBeTruthy();
+    }
   });
 });
