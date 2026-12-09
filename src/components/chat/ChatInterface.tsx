@@ -70,7 +70,7 @@ import { createChunkDecoder } from '../../utils/streamDecoder';
 import ChatImageAttachment from './ChatImageAttachment';
 import { imageAttachmentPreview } from './attachmentPreview';
 import { ContextResetDivider } from './ContextResetDivider';
-import { parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, type ResetMark } from './contextReset';
+import { parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, markAfterClear, type ResetMark } from './contextReset';
 import { withAbortTimeout } from '../../utils/abortTimeout';
 
 interface Assistant {
@@ -2031,9 +2031,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       // mergePolledReset оставит эту метку, а не вернёт черту по времени.
       setResetMark(prev => (prev ? { at: prev.at, afterId: null } : prev));
       if (selectedAssistant) {
-        localStorage.removeItem(getChatStorageKey(selectedAssistant.id));
+        const assistantId = selectedAssistant.id;
+        localStorage.removeItem(getChatStorageKey(assistantId));
         try {
-          await apiClient.delete(`/webhook/chat/history?assistantId=${selectedAssistant.id}`);
+          const response = await apiClient.delete(`/webhook/chat/history?assistantId=${assistantId}`);
+          // Очистка ставит точку отсчёта (бэклог 08a841bc) и отдаёт её — берём
+          // в метку без черты, пока опрос не принёс её без якоря. Ассистента
+          // за время запроса могли сменить: тогда метка не его.
+          const body = response.ok ? await response.json().catch(() => null) : null;
+          const clearedAt = parseContextResetAt(body?.resetAt);
+          if (selectedAssistantIdRef.current === assistantId) {
+            setResetMark(prev => markAfterClear(prev, clearedAt));
+          }
         } catch (error) {
           console.error('Failed to delete chat history from server:', error);
         }
