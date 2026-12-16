@@ -82,6 +82,11 @@ const CardIconBtn: React.FC<{
   </button>
 );
 
+// «Сделать видео»: вкладка «Видео» Студии, картинка — первым референс-фото
+// (VideoInterface читает mode и sourceImageUrl и стирает их из адреса).
+const videoFromImagePath = (imageUrl: string): string =>
+  `/studio?${new URLSearchParams({ tab: 'video', mode: 'image2video', sourceImageUrl: imageUrl })}`;
+
 const ImageGenInterface: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -212,8 +217,9 @@ const ImageGenInterface: React.FC = () => {
     ...history.map(h => ({ url: h.image_url, prompt: h.prompt })),
   ].filter((it, i, arr) => arr.findIndex(x => x.url === it.url) === i);
 
+  // Внутри Студии: шапку (заголовок и баланс) рисует она, листается тоже она.
   return (
-    <div className="flex flex-col h-full">
+    <div className="max-w-4xl mx-auto">
       {/* Edit modal */}
       {editModal && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setEditModal(null)}>
@@ -379,12 +385,9 @@ const ImageGenInterface: React.FC = () => {
                 </button>
                 <button
                   onClick={() => {
-                    const params = new URLSearchParams({
-                      mode: 'image2video',
-                      sourceImageUrl: detailsItem.image_url,
-                    });
+                    const url = detailsItem.image_url;
                     setDetailsItem(null);
-                    navigate(`/video?${params.toString()}`);
+                    navigate(videoFromImagePath(url));
                   }}
                   className="px-4 py-2.5 rounded-xl border border-forest-200 text-forest-700 hover:bg-forest-50 text-sm font-medium flex items-center justify-center gap-2"
                   title={t('imagegen.create_video_title')}
@@ -504,21 +507,7 @@ const ImageGenInterface: React.FC = () => {
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Image className="w-5 h-5 text-forest-600" />
-          <h1 className="text-base font-semibold text-gray-900">{t('imagegen.page_title')}</h1>
-        </div>
-        {user?.tokens !== undefined && (
-          <div className="flex items-center gap-1.5 text-sm text-gray-600">
-            <Coins className="w-4 h-4 text-forest-600" />
-            <span className="font-medium">{formatNumber(user.tokens)}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex-1 overflow-y-auto">
+      <div>
         {/* Input area */}
         <div className="p-4 space-y-3 border-b border-gray-100">
           {/* Mode toggle: картинка / баннер с текстом */}
@@ -873,10 +862,7 @@ const ImageGenInterface: React.FC = () => {
                       <CardIconBtn onClick={() => openEdit(h.image_url)} icon={Wand2} label={t('common.edit')} />
                       <CardIconBtn onClick={() => openCompose(h.image_url)} icon={Layers} label={t('imagegen.compose_label')} />
                       <CardIconBtn
-                        onClick={() => {
-                          const params = new URLSearchParams({ mode: 'image2video', sourceImageUrl: h.image_url });
-                          navigate(`/video?${params.toString()}`);
-                        }}
+                        onClick={() => navigate(videoFromImagePath(h.image_url))}
                         icon={Film}
                         label={t('imagegen.make_video_label')}
                       />
