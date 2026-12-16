@@ -847,7 +847,8 @@ const ImageGenInterface: React.FC = () => {
 
         {/* History */}
         {history.length > 0 && (
-          <div className="mt-4">
+          // px-4 — по колонке Студии: заголовок и поле ввода стоят с тем же отступом.
+          <div className="mt-4 px-4 pb-4">
             <button onClick={() => setShowHistory(!showHistory)} className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-800 mb-3">
               {showHistory ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               {t('imagegen.history_title', { count: history.length })}
