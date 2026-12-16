@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Bot, Coins, Film, Image, Send, Server } from 'lucide-react';
+import { Bot, Coins, Film, Image, Send, Server, type LucideIcon } from 'lucide-react';
 import { CustomAgentsListView } from '../components/custom-agents/CustomAgentsListView';
 import { TgBotsListView } from '../components/tg-bot/TgBotsListView';
 import { ProductsSection } from '../components/products/ProductsSection';
@@ -13,7 +13,7 @@ import { formatNumber } from '../utils/formatters';
 import { isUuid } from '../utils/uuid';
 import { STUDIO_TABS, studioTab, type StudioTab } from '../utils/cabinetSections';
 
-const TAB_ICONS: Record<StudioTab, React.ComponentType<{ size?: number; className?: string }>> = {
+const TAB_ICONS: Record<StudioTab, LucideIcon> = {
   images: Image,
   video: Film,
   agents: Bot,
