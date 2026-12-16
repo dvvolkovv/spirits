@@ -1,18 +1,29 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Bot, Send, Server } from 'lucide-react';
+import { Bot, Coins, Film, Image, Send, Server } from 'lucide-react';
 import { CustomAgentsListView } from '../components/custom-agents/CustomAgentsListView';
 import { TgBotsListView } from '../components/tg-bot/TgBotsListView';
 import { ProductsSection } from '../components/products/ProductsSection';
 import { PendingProductActions } from '../components/products/PendingProductActions';
+import ImageGenInterface from '../components/imagegen/ImageGenInterface';
+import VideoInterface from '../components/video/VideoInterface';
+import { useAuth } from '../contexts/AuthContext';
+import { formatNumber } from '../utils/formatters';
 import { isUuid } from '../utils/uuid';
-import { paramWord } from '../utils/cabinetSections';
+import { STUDIO_TABS, studioTab, type StudioTab } from '../utils/cabinetSections';
 
-type Tab = 'agents' | 'bots' | 'products';
+const TAB_ICONS: Record<StudioTab, React.ComponentType<{ size?: number; className?: string }>> = {
+  images: Image,
+  video: Film,
+  agents: Bot,
+  bots: Send,
+  products: Server,
+};
 
 const StudioPage: React.FC = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
 
   // ПРОДУКТЫ ОТКРЫТЫ ВСЕМ (кусок 4б). Прежде тут стоял гейт по isAdmin, и он
@@ -25,11 +36,10 @@ const StudioPage: React.FC = () => {
   // он на сервере (LimitsService, 422 при заведении третьего). Прятать вкладку
   // ради того же незачем: список своих продуктов и кабинет аренды нужны как
   // раз тем, кто предел уже выбрал.
-  // Ведущие буквы значения (utils/cabinetSections.ts, paramWord): знак
-  // вплотную за адресом из ответа ассистента («…?tab=bots）») автоссылка
-  // забирает в параметр, а вкладка всё равно сверяется со своими тремя.
-  const raw = paramWord(params.get('tab'));
-  const tab: Tab = raw === 'bots' ? 'bots' : raw === 'products' ? 'products' : 'agents';
+  // Вкладки, их порядок и разбор ?tab= — в utils/cabinetSections.ts
+  // (studioTab): знак вплотную за адресом из ответа ассистента
+  // («…?tab=bots）») не мешает, незнакомое значение — первая вкладка.
+  const tab = studioTab(params.get('tab'));
 
   const rawAction = params.get('action');
   const actionId = isUuid(rawAction) ? rawAction : null;
@@ -48,34 +58,41 @@ const StudioPage: React.FC = () => {
   const [productsReloadKey, setProductsReloadKey] = useState(0);
   const onActionResolved = () => setProductsReloadKey((n) => n + 1);
 
-  const setTab = (next: Tab) => {
+  // Первая вкладка (Изображения) — голый /studio, остальные — ?tab=.
+  const setTab = (next: StudioTab) => {
     const p = new URLSearchParams(params);
-    if (next === 'agents') p.delete('tab');
+    if (next === STUDIO_TABS[0]) p.delete('tab');
     else p.set('tab', next);
     setParams(p, { replace: true });
   };
 
-  const tabs = [
-    ['agents', t('studio.tabs.agents'), Bot],
-    ['bots', t('studio.tabs.bots'), Send],
-    ['products', t('studio.tabs.products'), Server],
-  ] as const;
-
-  const subtitle =
-    tab === 'agents'
-      ? t('pages.studio.agents_subtitle')
-      : tab === 'bots'
-        ? t('pages.studio.bots_subtitle')
-        : t('products.subtitle');
+  const subtitles: Record<StudioTab, string> = {
+    images: t('pages.studio.images_subtitle'),
+    video: t('pages.studio.video_subtitle'),
+    agents: t('pages.studio.agents_subtitle'),
+    bots: t('pages.studio.bots_subtitle'),
+    products: t('products.subtitle'),
+  };
+  // Баланс — на вкладках генераторов: он был в их шапке, а на телефоне
+  // другого места, где его видно, нет.
+  const isGenerator = tab === 'images' || tab === 'video';
 
   return (
     <div className="h-full overflow-y-auto">
       <div className="max-w-4xl mx-auto px-4 pt-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('studio.title')}</h1>
-        <p className="text-sm text-gray-500 mb-4">{subtitle}</p>
+        <div className="flex items-center justify-between gap-3 mb-1">
+          <h1 className="text-2xl font-bold text-gray-900">{t('studio.title')}</h1>
+          {isGenerator && user?.tokens !== undefined && (
+            <div className="flex items-center gap-1.5 text-sm text-gray-600">
+              <Coins className="w-4 h-4 text-forest-600" />
+              <span className="font-medium">{formatNumber(user.tokens)}</span>
+            </div>
+          )}
+        </div>
+        <p className="text-sm text-gray-500 mb-4">{subtitles[tab]}</p>
 
         {/*
-          На телефоне три вкладки не влезали (при 390 px «Продукты» обрезались,
+          На телефоне вкладки не влезали (с 16.12.2026 их пять; при 390 px «Продукты» обрезались,
           «Telegram-боты» ломались в две строки). На узком экране иконки скрыты,
           и вкладки помещаются целиком; прокрутка вбок — страховка для длинных
           языков и самых узких экранов.
@@ -88,24 +105,29 @@ const StudioPage: React.FC = () => {
             className="-mb-px flex gap-1 overflow-x-auto scrollbar-hide"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {tabs.map(([k, label, Icon]) => (
-              <button
-                key={k}
-                onClick={() => setTab(k)}
-                className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition ${
-                  tab === k
-                    ? 'border-forest-600 text-forest-700'
-                    : 'border-transparent text-gray-500 hover:text-forest-600'
-                }`}
-              >
-                <Icon size={16} className="hidden sm:block" />
-                {label}
-              </button>
-            ))}
+            {STUDIO_TABS.map((k) => {
+              const Icon = TAB_ICONS[k];
+              return (
+                <button
+                  key={k}
+                  onClick={() => setTab(k)}
+                  className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition ${
+                    tab === k
+                      ? 'border-forest-600 text-forest-700'
+                      : 'border-transparent text-gray-500 hover:text-forest-600'
+                  }`}
+                >
+                  <Icon size={16} className="hidden sm:block" />
+                  {t(`studio.tabs.${k}`)}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
+      {tab === 'images' && <ImageGenInterface />}
+      {tab === 'video' && <VideoInterface />}
       {tab === 'agents' && <CustomAgentsListView embedded />}
       {tab === 'bots' && <TgBotsListView embedded onOpenProducts={() => setTab('products')} />}
       {tab === 'products' && (

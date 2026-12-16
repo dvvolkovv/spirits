@@ -76,9 +76,14 @@ vi.mock('../components/products/PendingProductActions', () => ({
     </div>
   ),
 }));
+// Генераторы заглушены, как и соседи: тянут контексты и API.
+vi.mock('../components/imagegen/ImageGenInterface', () => ({ default: () => <div>ГЕНЕРАТОР-КАРТИНОК</div> }));
+vi.mock('../components/video/VideoInterface', () => ({ default: () => <div>ГЕНЕРАТОР-ВИДЕО</div> }));
+// Настоящий formatNumber тянет i18n/index.ts — тот же обрыв, что у PendingProductActions.
+vi.mock('../utils/formatters', () => ({ formatNumber: (n: number) => `N${n}` }));
 
 /**
- * Права ОСТАЮТСЯ в заглушке, хотя страница их больше не спрашивает.
+ * Права ОСТАЮТСЯ в заглушке, хотя права страница больше не спрашивает (а баланс — спрашивает).
  *
  * Это не мусор: сценарии ниже гоняют один и тот же экран и под обычным
  * пользователем, и под администратором. Выкинуть заглушку — значит потерять
@@ -86,8 +91,9 @@ vi.mock('../components/products/PendingProductActions', () => ({
  * наизнанку: «видно только НЕ администратору»).
  */
 let isAdmin = false;
+let tokens: number | undefined = 12345;
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ user: { isAdmin } }),
+  useAuth: () => ({ user: { isAdmin, tokens } }),
 }));
 
 let search = '';
@@ -100,6 +106,7 @@ const tabsLabel = tRu('studio.tabs.products');
 
 afterEach(() => {
   isAdmin = false;
+  tokens = 12345;
   search = '';
   setParams.mockReset();
   productsMounts = 0;
@@ -110,7 +117,7 @@ describe('вкладка «Продукты» в Студии', () => {
     const { container } = mount(<StudioPage />);
 
     expect(container.textContent).toContain(tabsLabel);
-    expect(container.textContent).toContain('СПИСОК-АССИСТЕНТОВ');
+    expect(container.textContent).toContain('ГЕНЕРАТОР-КАРТИНОК');
   });
 
   it('?tab=products открывает раздел обычному пользователю', () => {
@@ -137,13 +144,15 @@ describe('вкладка «Продукты» в Студии', () => {
     expect(container.textContent).toContain('РАЗДЕЛ-ПРОДУКТОВ');
   });
 
-  it('без параметра открыты ассистенты, а не продукты', () => {
-    // Сторож от «открыли всем» в смысле «открыли всегда»: продукты — третья
-    // вкладка, а не новый экран Студии по умолчанию.
+  it('без параметра открыты Изображения — не продукты и не ассистенты', () => {
+    // Сторож от «открыли всем» в смысле «открыли всегда»: продукты — пятая
+    // вкладка, а не экран Студии по умолчанию; по умолчанию — генератор
+    // картинок (16.12.2026).
     const { container } = mount(<StudioPage />);
 
-    expect(container.textContent).toContain('СПИСОК-АССИСТЕНТОВ');
+    expect(container.textContent).toContain('ГЕНЕРАТОР-КАРТИНОК');
     expect(container.textContent).not.toContain('РАЗДЕЛ-ПРОДУКТОВ');
+    expect(container.textContent).not.toContain('СПИСОК-АССИСТЕНТОВ');
   });
 
   it('чужая вкладка не ломает экран', () => {
@@ -151,7 +160,7 @@ describe('вкладка «Продукты» в Студии', () => {
 
     const { container } = mount(<StudioPage />);
 
-    expect(container.textContent).toContain('СПИСОК-АССИСТЕНТОВ');
+    expect(container.textContent).toContain('ГЕНЕРАТОР-КАРТИНОК');
     expect(container.textContent).not.toContain('РАЗДЕЛ-ПРОДУКТОВ');
   });
 
@@ -179,7 +188,7 @@ describe('вкладка из ссылки ассистента', () => {
   it('буквы сверх названия — уже чужая вкладка', () => {
     search = 'tab=botsx';
     const { container } = mount(<StudioPage />);
-    expect(container.textContent).toContain('СПИСОК-АССИСТЕНТОВ');
+    expect(container.textContent).toContain('ГЕНЕРАТОР-КАРТИНОК');
   });
 });
 
@@ -233,5 +242,65 @@ describe('карточка ожидания решила действие на �
     // мутационная проверка (удалить key в StudioPage.tsx) ловится только
     // этим счётчиком — счётчик рендеров остался бы 1 → 2 и без key.
     expect(productsMounts).toBe(2);
+  });
+});
+
+describe('генераторы — первые вкладки Студии (16.12.2026)', () => {
+  it('пять вкладок, генераторы первыми', () => {
+    const { container } = mount(<StudioPage />);
+    // На Изображениях соседи не нарисованы — все кнопки на экране это вкладки.
+    const tabs = Array.from(container.querySelectorAll('button')).map((b) => b.textContent);
+    expect(tabs).toEqual(['images', 'video', 'agents', 'bots', 'products'].map((k) => tRu(`studio.tabs.${k}`)));
+  });
+
+  it.each([
+    ['tab=images', 'ГЕНЕРАТОР-КАРТИНОК'],
+    ['tab=video', 'ГЕНЕРАТОР-ВИДЕО'],
+    ['tab=video）', 'ГЕНЕРАТОР-ВИДЕО'],
+    ['tab=agents', 'СПИСОК-АССИСТЕНТОВ'],
+  ])('?%s — %s', (s, shown) => {
+    search = s;
+    const { container } = mount(<StudioPage />);
+    expect(container.textContent).toContain(shown);
+  });
+
+  it('«Изображения» убирают tab из адреса, «Ассистенты» — ставят; прочее на месте', () => {
+    search = 'tab=bots&utm=1';
+    const { container } = mount(<StudioPage />);
+
+    click(byButton(container, new RegExp(`^${tRu('studio.tabs.images')}$`))!);
+    click(byButton(container, new RegExp(`^${tRu('studio.tabs.agents')}$`))!);
+
+    const [first] = setParams.mock.calls[0] as [URLSearchParams];
+    const [second] = setParams.mock.calls[1] as [URLSearchParams];
+    expect(first.has('tab')).toBe(false);
+    expect(first.get('utm')).toBe('1');
+    expect(second.get('tab')).toBe('agents');
+  });
+
+  it.each([
+    ['', true],
+    ['tab=video', true],
+    ['tab=agents', false],
+    ['tab=products', false],
+  ])('баланс при ?%s: %s', (s, shown) => {
+    search = s;
+    const { container } = mount(<StudioPage />);
+    expect(container.textContent?.includes('N12345')).toBe(shown);
+  });
+
+  it('баланс не рисуется, пока он не пришёл', () => {
+    tokens = undefined;
+    const { container } = mount(<StudioPage />);
+    expect(container.textContent).not.toMatch(/N\d/);
+  });
+
+  it.each([
+    ['', 'pages.studio.images_subtitle'],
+    ['tab=video', 'pages.studio.video_subtitle'],
+  ])('подзаголовок при ?%s — свой', (s, key) => {
+    search = s;
+    const { container } = mount(<StudioPage />);
+    expect(container.textContent).toContain(tRu(key));
   });
 });
