@@ -11,6 +11,7 @@ import UnauthenticatedEntry from './components/guest/UnauthenticatedEntry'; // e
 import RootRedirect from './components/RootRedirect';
 import PendingDestinationRedirect from './components/PendingDestinationRedirect';
 import LegacyProfileRedirect from './components/LegacyProfileRedirect'; // eager: две строки, отдельный чанк ради них незачем
+import LegacyStudioRedirect from './components/LegacyStudioRedirect'; // eager: как и LegacyProfileRedirect — две строки
 import { ErrorBoundary } from './components/ErrorBoundary';
 import MaintenancePage from './pages/MaintenancePage';          // eager: гейт режима обслуживания (крошечный)
 import { track, trackAuthed } from './services/eventsClient';
@@ -31,8 +32,6 @@ const ProfileView = lazy(() => import('./components/profile/ProfileView'));
 const NetworkingPage = lazy(() => import('./pages/NetworkingPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
-const ImageGenPage = lazy(() => import('./pages/ImageGenPage'));
-const VideoPage = lazy(() => import('./pages/VideoPage'));
 const PaymentSuccessPage = lazy(() => import('./pages/PaymentSuccessPage'));
 const TokenPurchasePage = lazy(() => import('./pages/TokenPurchasePage'));
 const AuthEmailConfirmPage = lazy(() => import('./pages/AuthEmailConfirmPage'));
@@ -259,15 +258,15 @@ const AppContent: React.FC = () => {
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/products" element={<ProductsPage />} />
             {/* Старые URL — редиректим на Студию для бэк-совместимости bookmark-ов. */}
-            <Route path="/my-agents" element={<Navigate to="/studio" replace />} />
+            <Route path="/my-agents" element={<Navigate to="/studio?tab=agents" replace />} />
             <Route path="/telegram-bots" element={<Navigate to="/studio?tab=bots" replace />} />
             <Route path="/telegram-bots/new" element={<TelegramBotsNewPage />} />
             <Route path="/search" element={<NetworkingPage />} />
             <Route path="/compatibility" element={<Navigate to="/search" replace />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/referral" element={<LegacyProfileRedirect from="referral" />} />
-            <Route path="/image-gen" element={<ImageGenPage />} />
-            <Route path="/video" element={<VideoPage />} />
+            <Route path="/image-gen" element={<LegacyStudioRedirect tab="images" />} />
+            <Route path="/video" element={<LegacyStudioRedirect tab="video" />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/contact-requests" element={<ContactRequestsPage />} />
