@@ -34,7 +34,7 @@ describe('раздел, куда человек шёл до входа', () => {
       ['/chat', ''],
       ['/studio', '?tab=productsx'],
       ['/studio', '?tab=bots&tab=products'],
-      ['/studio', '?tab=agents'],
+      ['/studio', '?tab=other'],
       ['/profile', ''],
       ['/profile', '?open=integrations'],
       ['/profile', '?open=zoom&open=talerid'],
@@ -93,7 +93,15 @@ describe('раздел, куда человек шёл до входа', () => {
 
   it('канонический вид адреса', () => {
     expect(allowedDestination('/studio', '?tab=products')).toBe('/studio?tab=products');
-    expect(allowedDestination('/studio', '?tab=agents')).toBeNull();
+    expect(allowedDestination('/studio', '?tab=other')).toBeNull();
+  });
+
+  // С 16.12.2026 голый /studio — Изображения, а у Ассистентов свой адрес:
+  // теперь и он, и вкладки генераторов переживают вход.
+  it('вкладки Студии с генераторами и ассистентами переживают вход', () => {
+    for (const tab of ['images', 'video', 'agents']) {
+      expect(allowedDestination('/studio', `?tab=${tab}&utm_source=kb`), tab).toBe(`/studio?tab=${tab}`);
+    }
   });
 
   it('ссылка на карточку переживает вход: action с uuid сохраняется, мусор — нет', () => {
