@@ -13,8 +13,8 @@ export const HELP_GUIDE_LINKS: { icon: React.ComponentType<{ className?: string 
   { icon: Heart, route: '/search?tab=compatibility' },          // Проверка совместимости
   { icon: Inbox, route: '/search?tab=requests' },               // Запросы на общение
   { icon: Users, route: '/search?tab=chats' },                  // Чаты между пользователями
-  { icon: Image, route: '/image-gen' },                         // Генерация картинок
-  { icon: Film, route: '/video' },                              // Генерация видео
+  { icon: Image, route: '/studio?tab=images' },                 // Генерация картинок
+  { icon: Film, route: '/studio?tab=video' },                   // Генерация видео
   { icon: Sparkles, route: '/studio' },                         // Студия
   { icon: User, route: '/profile' },                            // Профиль и настройки
   { icon: Coins, route: '/chat?view=tokens' },                  // Токены — модал покупки

@@ -30,8 +30,8 @@ describe('«Помощь»: структура', () => {
 
   it('ссылки ведут на живые разделы, а не на редиректы', () => {
     const routes = HELP_GUIDE_LINKS.map((g) => g.route);
-    for (const dead of ['/compatibility', '/chats', '/chat?view=video']) expect(routes).not.toContain(dead);
-    for (const live of ['/search?tab=compatibility', '/search?tab=requests', '/search?tab=chats', '/image-gen', '/video', '/studio']) {
+    for (const dead of ['/compatibility', '/chats', '/chat?view=video', '/image-gen', '/video']) expect(routes).not.toContain(dead);
+    for (const live of ['/search?tab=compatibility', '/search?tab=requests', '/search?tab=chats', '/studio?tab=images', '/studio?tab=video', '/studio']) {
       expect(routes).toContain(live);
     }
   });

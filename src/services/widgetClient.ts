@@ -79,7 +79,7 @@ export async function refreshWidget(): Promise<void> {
           path: `/chat?assistant=${encodeURIComponent(recents[0].id)}&src=shortcut`,
         });
       }
-      items.push({ id: 'image', shortLabel: i18n.t('widget.image'), longLabel: i18n.t('widget.image_long'), path: '/image-gen?src=shortcut' });
+      items.push({ id: 'image', shortLabel: i18n.t('widget.image'), longLabel: i18n.t('widget.image_long'), path: '/studio?tab=images&src=shortcut' });
       items.push({ id: 'voice', shortLabel: i18n.t('widget.voice'), longLabel: i18n.t('widget.voice_long'), path: '/chat?voice=1&resume=1&src=shortcut' });
       try {
         await bridge.setShortcuts({ items: items.slice(0, 4) });

@@ -11,8 +11,6 @@ import {
   Shield,
   Coins,
   Plus,
-  ImageIcon,
-  Film,
   HelpCircle,
   Sparkles,
 } from 'lucide-react';
@@ -69,18 +67,6 @@ const Navigation: React.FC = () => {
       isLogo: false,
       badge: peerBadge,
     },
-    {
-      to: '/image-gen',
-      icon: ImageIcon,
-      label: t('nav.image_gen'),
-      isLogo: false,
-    },
-    {
-      to: '/video',
-      icon: Film,
-      label: t('video.navTitle'),
-      isLogo: false,
-    },
   ];
 
   // Профиль отдельно — чтобы можно было вставить «Студию» (и другие админские
@@ -118,9 +104,9 @@ const Navigation: React.FC = () => {
 
   const navItems = [
     ...baseNavItems,
-    // Студия доступна всем: ассистенты, Telegram-боты и — только у владельца —
-    // продукты. Отдельного пункта «Продукты» больше нет, он стал третьей
-    // вкладкой Студии; гейт по isAdmin переехал туда вместе с ним.
+    // Студия доступна всем: генераторы изображений и видео, ассистенты,
+    // Telegram-боты и продукты — вкладками. Отдельных пунктов генераторов
+    // и «Продуктов» больше нет (генераторы переехали 16.12.2026).
     studioNavItem,
     // Админ-инструменты — только для админов.
     ...(user?.isAdmin ? [adminNavItem] : []),
