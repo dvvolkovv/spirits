@@ -1492,15 +1492,15 @@
       },
       {
         "title": "Geração de imagens",
-        "desc": "A secção «Gerador de imagens» ou diretamente no chat: «desenha…». As imagens podem ser editadas, combinadas ou transformadas em vídeo."
+        "desc": "«Estúdio» → «Imagens» ou diretamente no chat: «desenha…». As imagens podem ser editadas, combinadas ou transformadas em vídeo."
       },
       {
         "title": "Geração de vídeo",
-        "desc": "Secção Vídeo. Clipes do Gemini Omni com som: a partir de uma descrição ou de fotografias de uma pessoa, na vertical ou na horizontal, de 8 a 60 segundos."
+        "desc": "«Estúdio» → «Vídeo». Clipes do Gemini Omni com som: a partir de uma descrição ou de fotografias de uma pessoa, na vertical ou na horizontal, de 8 a 60 segundos."
       },
       {
         "title": "Estúdio",
-        "desc": "Assistentes próprios, bots do Telegram para os seus grupos e produtos — um site ou bot que o Linkeon aloja e melhora a seu pedido."
+        "desc": "Geradores de imagens e vídeo, assistentes próprios, bots do Telegram para os seus grupos e produtos — um site ou bot que o Linkeon aloja e melhora a seu pedido."
       },
       {
         "title": "Perfil e definições",
@@ -1554,11 +1554,11 @@
       },
       {
         "q": "Como gerar imagens?",
-        "a": "Duas formas:\n\n• No chat — peça ao assistente «desenha…» ou «cria uma imagem…».\n• Na secção «Gerador de imagens» — escreva uma descrição e inicie a geração.\n\nA qualidade normal custa 5000 tokens, a HD (4K) 10 000. Uma imagem pronta pode ser editada, combinada com outras ou transformada em vídeo."
+        "a": "Duas formas:\n\n• No chat — peça ao assistente «desenha…» ou «cria uma imagem…».\n• Em «Estúdio» → «Imagens» — escreva uma descrição e inicie a geração.\n\nA qualidade normal custa 5000 tokens, a HD (4K) 10 000. Uma imagem pronta pode ser editada, combinada com outras ou transformada em vídeo."
       },
       {
         "q": "Como criar um vídeo?",
-        "a": "Secção Vídeo. Os clipes são criados pelo Gemini Omni, já com som e fala sincronizada.\n\n• Descreva a cena no campo de texto. Se alguém fala no clipe, escreva a fala aí mesmo: o Gemini Omni pronuncia-a sozinho, com o movimento dos lábios.\n• Quer um vídeo com uma pessoa concreta? Acrescente até 3 fotografias dela de ângulos diferentes (pode escolhê-las entre as suas imagens). Sem fotografias, o clipe é criado só a partir da descrição.\n• Formato — vertical 9:16 para as redes sociais ou horizontal 16:9, resolução 1080p ou 720p, duração de 8 a 60 segundos.\n• «Narrar com a minha voz» — o clipe fala com a sua própria voz (é preciso uma amostra de voz).\n\nO custo em tokens aparece no botão «Criar» — depende da duração e do formato. Os clipes prontos aparecem no separador «Os meus vídeos» — pode descarregá-los, partilhá-los ou criá-los de novo com as mesmas definições."
+        "a": "«Estúdio» → «Vídeo». Os clipes são criados pelo Gemini Omni, já com som e fala sincronizada.\n\n• Descreva a cena no campo de texto. Se alguém fala no clipe, escreva a fala aí mesmo: o Gemini Omni pronuncia-a sozinho, com o movimento dos lábios.\n• Quer um vídeo com uma pessoa concreta? Acrescente até 3 fotografias dela de ângulos diferentes (pode escolhê-las entre as suas imagens). Sem fotografias, o clipe é criado só a partir da descrição.\n• Formato — vertical 9:16 para as redes sociais ou horizontal 16:9, resolução 1080p ou 720p, duração de 8 a 60 segundos.\n• «Narrar com a minha voz» — o clipe fala com a sua própria voz (é preciso uma amostra de voz).\n\nO custo em tokens aparece no botão «Criar» — depende da duração e do formato. Os clipes prontos aparecem no separador «Os meus vídeos» — pode descarregá-los, partilhá-los ou criá-los de novo com as mesmas definições."
       },
       {
         "q": "Como carregar tokens?",
@@ -1578,7 +1578,7 @@
       },
       {
         "q": "O que é o «Estúdio»?",
-        "a": "O «Estúdio» tem três separadores:\n\n• «Assistentes» — assistentes próprios, com o seu papel e as suas instruções.\n• «Bots do Telegram» — um bot com assistente para o seu grupo do Telegram; terá de associar o seu Telegram no perfil.\n• «Produtos» — o seu site ou bot do Telegram: o domínio, o servidor e as atualizações ficam a cargo do Linkeon, e as alterações pede-as por palavras suas. Os dois primeiros produtos têm o primeiro mês gratuito (os eliminados também contam); depois, o aluguer paga-se em tokens. Até dois produtos por conta ao mesmo tempo."
+        "a": "O «Estúdio» tem cinco separadores:\n\n• «Imagens» — imagens e banners a partir de uma descrição; as que estão prontas podem ser editadas, combinadas ou transformadas em vídeo.\n• «Vídeo» — clipes com som a partir de uma descrição ou de fotografias de uma pessoa.\n• «Assistentes» — assistentes próprios, com o seu papel e as suas instruções.\n• «Bots do Telegram» — um bot com assistente para o seu grupo do Telegram; terá de associar o seu Telegram no perfil.\n• «Produtos» — o seu site ou bot do Telegram: o domínio, o servidor e as atualizações ficam a cargo do Linkeon, e as alterações pede-as por palavras suas. Os dois primeiros produtos têm o primeiro mês gratuito (os eliminados também contam); depois, o aluguer paga-se em tokens. Até dois produtos por conta ao mesmo tempo."
       },
       {
         "q": "Como ligo um calendário e as notificações?",
@@ -1958,6 +1958,8 @@
     "nav": "Estúdio",
     "title": "Estúdio",
     "tabs": {
+      "images": "Imagens",
+      "video": "Vídeo",
       "agents": "Assistentes",
       "bots": "Bots do Telegram",
       "products": "Produtos"
@@ -2226,7 +2228,9 @@
     },
     "studio": {
       "agents_subtitle": "Assistentes de IA pessoais — disponíveis em /chat",
-      "bots_subtitle": "Bots do Telegram para os teus grupos"
+      "bots_subtitle": "Bots do Telegram para os teus grupos",
+      "images_subtitle": "Imagens e banners a partir de uma descrição",
+      "video_subtitle": "Clipes com som — a partir de uma descrição ou de uma fotografia"
     },
     "talerid_login_failed": "Não foi possível iniciar sessão com o Taler ID. Tente novamente",
     "talerid_login_expired": "O link de acesso expirou — inicie sessão novamente",

@@ -54,4 +54,13 @@ describe('«Помощь»: содержание', () => {
       expect(text, label).toContain(label);
     }
   });
+
+  // Генераторы переехали вкладками в Студию (16.12.2026): «Помощь» ведёт туда,
+  // а не в пункт меню, которого больше нет.
+  it.each(Object.keys(LOCALES))('%s: генераторы — вкладки Студии, а не разделы меню', (lang) => {
+    const j = LOCALES[lang];
+    const text = helpText(j);
+    for (const label of [j.studio.tabs.images, j.studio.tabs.video]) expect(text, label).toContain(label);
+    expect(text).not.toContain(j.nav.image_gen);
+  });
 });

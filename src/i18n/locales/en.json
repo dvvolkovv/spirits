@@ -1529,15 +1529,15 @@
       },
       {
         "title": "Image generation",
-        "desc": "The «Image generator» section, or just ask in the chat: “draw…”. Images can be edited, combined or turned into a video."
+        "desc": "«Studio» → «Images», or just ask in the chat: “draw…”. Images can be edited, combined or turned into a video."
       },
       {
         "title": "Video generation",
-        "desc": "Video section. Gemini Omni clips with sound: from a description or from photos of a person, vertical or horizontal, 8 to 60 seconds."
+        "desc": "«Studio» → «Video». Gemini Omni clips with sound: from a description or from photos of a person, vertical or horizontal, 8 to 60 seconds."
       },
       {
         "title": "Studio",
-        "desc": "Your own assistants, Telegram bots for your groups, and products — a website or bot that Linkeon hosts and improves at your request."
+        "desc": "Image and video generators, your own assistants, Telegram bots for your groups, and products — a website or bot that Linkeon hosts and improves at your request."
       },
       {
         "title": "Profile and settings",
@@ -1591,11 +1591,11 @@
       },
       {
         "q": "How do I generate images?",
-        "a": "Two ways:\n\n• In the chat — ask the assistant to “draw…” or “create an image…”.\n• In the «Image generator» section — enter a description and start the generation.\n\nStandard quality costs 5,000 tokens, HD (4K) — 10,000. A finished image can be edited, combined with others or turned into a video."
+        "a": "Two ways:\n\n• In the chat — ask the assistant to “draw…” or “create an image…”.\n• In «Studio» → «Images» — enter a description and start the generation.\n\nStandard quality costs 5,000 tokens, HD (4K) — 10,000. A finished image can be edited, combined with others or turned into a video."
       },
       {
         "q": "How do I create a video?",
-        "a": "Video section. Clips are made by Gemini Omni — with sound and synced speech out of the box.\n\n• Describe the scene in the prompt field. If someone speaks in the clip, write their line right there: Gemini Omni will say it itself, with matching lip movement.\n• Want a video of a specific person? Add up to 3 photos of them from different angles (you can pick from your own images). Without photos the clip is built from the description alone.\n• Format — vertical 9:16 for social media or horizontal 16:9, resolution 1080p or 720p, length from 8 to 60 seconds.\n• «Voice it with my voice» — the clip will speak in your own voice (you'll need a voice sample).\n\nThe token cost is shown on the «Create» button — it depends on length and format. Finished clips appear in the «My videos» tab — you can download them, share them or make them again with the same settings."
+        "a": "«Studio» → «Video». Clips are made by Gemini Omni — with sound and synced speech out of the box.\n\n• Describe the scene in the prompt field. If someone speaks in the clip, write their line right there: Gemini Omni will say it itself, with matching lip movement.\n• Want a video of a specific person? Add up to 3 photos of them from different angles (you can pick from your own images). Without photos the clip is built from the description alone.\n• Format — vertical 9:16 for social media or horizontal 16:9, resolution 1080p or 720p, length from 8 to 60 seconds.\n• «Voice it with my voice» — the clip will speak in your own voice (you'll need a voice sample).\n\nThe token cost is shown on the «Create» button — it depends on length and format. Finished clips appear in the «My videos» tab — you can download them, share them or make them again with the same settings."
       },
       {
         "q": "How do I top up tokens?",
@@ -1615,7 +1615,7 @@
       },
       {
         "q": "What is «Studio»?",
-        "a": "«Studio» has three tabs:\n\n• «Assistants» — your own assistants with their own role and instructions.\n• «Telegram bots» — a bot with an assistant for your Telegram group; you'll need to link your Telegram in your profile.\n• «Products» — your website or Telegram bot: domain, server and updates are on Linkeon, and you ask for changes in plain words. The first two products get the first month free (deleted ones count too), then rent is paid in tokens; up to two products per account at a time."
+        "a": "«Studio» has five tabs:\n\n• «Images» — images and banners from a description; finished ones can be edited, combined or turned into a video.\n• «Video» — clips with sound from a description or from photos of a person.\n• «Assistants» — your own assistants with their own role and instructions.\n• «Telegram bots» — a bot with an assistant for your Telegram group; you'll need to link your Telegram in your profile.\n• «Products» — your website or Telegram bot: domain, server and updates are on Linkeon, and you ask for changes in plain words. The first two products get the first month free (deleted ones count too), then rent is paid in tokens; up to two products per account at a time."
       },
       {
         "q": "How do I connect a calendar and notifications?",
@@ -1991,6 +1991,8 @@
     "nav": "Studio",
     "title": "Studio",
     "tabs": {
+      "images": "Images",
+      "video": "Video",
       "agents": "Assistants",
       "bots": "Telegram bots",
       "products": "Products"
@@ -2257,7 +2259,9 @@
     },
     "studio": {
       "agents_subtitle": "Personal AI assistants — available in /chat",
-      "bots_subtitle": "Telegram bots for your groups"
+      "bots_subtitle": "Telegram bots for your groups",
+      "images_subtitle": "Images and banners from a description",
+      "video_subtitle": "Clips with sound — from a description or a photo"
     },
     "talerid_login_failed": "Couldn't sign in with Taler ID. Please try again",
     "talerid_login_expired": "The sign-in link has expired — please sign in again",
