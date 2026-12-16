@@ -74,7 +74,7 @@
       "name": "Создать картинку",
       "short_name": "Картинка",
       "description": "Генерация изображения по описанию",
-      "url": "/image-gen?src=shortcut",
+      "url": "/studio?tab=images&src=shortcut",
       "icons": [
         {
           "src": "/android-chrome-192x192.png",
