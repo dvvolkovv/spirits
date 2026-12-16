@@ -90,17 +90,34 @@ export function profileTarget(search: string): ProfileTarget {
 }
 
 /**
+ * Вкладки Студии по порядку на экране. Первая открывается на голом /studio;
+ * генераторы — первыми (решение владельца 16.12.2026: перенесены из меню).
+ */
+export const STUDIO_TABS = ['images', 'video', 'agents', 'bots', 'products'] as const;
+export type StudioTab = (typeof STUDIO_TABS)[number];
+
+const isStudioTab = (word: string | null): word is StudioTab =>
+  word !== null && (STUDIO_TABS as readonly string[]).includes(word);
+
+/**
+ * Вкладка Студии по значению ?tab=. Знак вплотную за адресом из ответа
+ * ассистента («…?tab=video）») не мешает (paramWord); пустое и незнакомое —
+ * первая вкладка.
+ */
+export function studioTab(value: string | null): StudioTab {
+  const word = paramWord(value);
+  return isStudioTab(word) ? word : STUDIO_TABS[0];
+}
+
+/**
  * Все адреса разделов, которые дают ассистенты. Относительные: домен
  * (https://my.linkeon.io) бэк подставляет сам. Сверяются с общей таблицей.
  */
 export const SECTION_LINKS: readonly string[] = [
   '/chat',
   '/search',
-  '/image-gen',
-  '/video',
   '/studio',
-  '/studio?tab=bots',
-  '/studio?tab=products',
+  ...STUDIO_TABS.map((tab) => `/studio?tab=${tab}`),
   '/profile',
   '/profile?settings=1',
   ...PROFILE_CARDS.map((card) => `/profile?open=${card}`),
@@ -123,7 +140,7 @@ export function deepSectionLink(pathname: string, search: string): string | null
   let link: string | null = null;
   if (pathname === '/studio') {
     const tab = paramWord(q.get('tab'));
-    if (tab === 'bots' || tab === 'products') link = `/studio?tab=${tab}`;
+    if (isStudioTab(tab)) link = `/studio?tab=${tab}`;
   } else if (pathname === '/profile') {
     const card = paramWord(q.get('open'));
     if (isProfileCard(card)) link = `/profile?open=${card}`;
@@ -149,6 +166,19 @@ export function legacyProfilePath(from: 'settings' | 'referral', search: string)
   }
   const qs = q.toString();
   return qs ? `/profile?${qs}` : '/profile';
+}
+
+/**
+ * Куда ведут прежние адреса генераторов /image-gen и /video: во вкладку
+ * Студии с параметрами — их несут ярлык виджета (?src=shortcut), закладки и
+ * «Сделать видео» (?mode=image2video&sourceImageUrl=…). Вкладку задаёт путь,
+ * свой tab старого адреса не в счёт; tab — первым.
+ */
+export function legacyStudioPath(tab: 'images' | 'video', search: string): string {
+  const q = new URLSearchParams(search);
+  q.delete('tab');
+  const rest = q.toString();
+  return `/studio?tab=${tab}${rest ? `&${rest}` : ''}`;
 }
 
 /** Боевой домен кабинета: его адреса дают ассистенты — и на тестовом стенде тоже. */

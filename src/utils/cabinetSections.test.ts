@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   PROFILE_CARDS,
   SECTION_LINKS,
+  STUDIO_TABS,
   cabinetPath,
   chatLinkPath,
   deepSectionLink,
   isContactLink,
   isWebLink,
   legacyProfilePath,
+  legacyStudioPath,
   paramWord,
   profileCardAnchor,
   profileTarget,
+  studioTab,
   type ProfileCard,
 } from './cabinetSections';
 
@@ -28,7 +31,6 @@ import {
 const SECTION_TABLE = [
   '/chat',
   '/help',
-  '/image-gen',
   '/profile',
   '/profile?open=calendars',
   '/profile?open=logins',
@@ -42,10 +44,12 @@ const SECTION_TABLE = [
   '/profile?settings=1',
   '/search',
   '/studio',
+  '/studio?tab=agents',
   '/studio?tab=bots',
+  '/studio?tab=images',
   '/studio?tab=products',
+  '/studio?tab=video',
   '/support',
-  '/video',
 ];
 // >>> АДРЕСА РАЗДЕЛОВ
 
@@ -190,7 +194,7 @@ describe('deepSectionLink — канонический адрес для вхо�
   });
 
   it('чужие разделы и вкладки — null', () => {
-    expect(deepSectionLink('/studio', '?tab=agents')).toBeNull();
+    expect(deepSectionLink('/studio', '?tab=other')).toBeNull();
     expect(deepSectionLink('/admin', '?tab=products')).toBeNull();
     expect(deepSectionLink('/settings', '?open=zoom')).toBeNull();
     expect(deepSectionLink('//evil.example/profile', '?open=zoom')).toBeNull();
@@ -397,3 +401,44 @@ describe('isContactLink — почта и телефон открывает бр
   );
 });
 
+describe('studioTab — вкладка Студии по ?tab=', () => {
+  it('порядок: генераторы первыми, первая — без параметра', () => {
+    expect([...STUDIO_TABS]).toEqual(['images', 'video', 'agents', 'bots', 'products']);
+  });
+
+  it.each([
+    [null, 'images'],
+    ['', 'images'],
+    ['images', 'images'],
+    ['video', 'video'],
+    ['agents', 'agents'],
+    ['bots', 'bots'],
+    ['products', 'products'],
+    ['video）', 'video'],
+    ['videox', 'images'],
+    ['чего-то-нет', 'images'],
+  ])('%s → %s', (value, tab) => {
+    expect(studioTab(value)).toBe(tab);
+  });
+});
+
+describe('deepSectionLink — вкладки Студии', () => {
+  it.each(['images', 'video', 'agents', 'bots', 'products'])('?tab=%s запоминается входом', (tab) => {
+    expect(deepSectionLink('/studio', `?tab=${tab}&utm=1`)).toBe(`/studio?tab=${tab}`);
+  });
+});
+
+describe('legacyStudioPath — прежние /image-gen и /video', () => {
+  it.each([
+    ['images', '', '/studio?tab=images'],
+    ['images', '?src=shortcut', '/studio?tab=images&src=shortcut'],
+    [
+      'video',
+      '?mode=image2video&sourceImageUrl=%2Fstatic%2Fa.png',
+      '/studio?tab=video&mode=image2video&sourceImageUrl=%2Fstatic%2Fa.png',
+    ],
+    ['video', '?tab=bots&x=1', '/studio?tab=video&x=1'],
+  ] as const)('%s %s → %s', (tab, search, to) => {
+    expect(legacyStudioPath(tab, search)).toBe(to);
+  });
+});
