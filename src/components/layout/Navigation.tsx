@@ -13,6 +13,7 @@ import {
   Plus,
   HelpCircle,
   Sparkles,
+  Megaphone,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { TokenPackages } from '../tokens/TokenPackages';
@@ -66,6 +67,12 @@ const Navigation: React.FC = () => {
       label: t('nav.networking'),
       isLogo: false,
       badge: peerBadge,
+    },
+    {
+      to: '/ads',
+      icon: Megaphone,
+      label: t('ads.nav'),
+      isLogo: false,
     },
   ];
 

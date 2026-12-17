@@ -2228,5 +2228,11 @@
     },
     "reload": "Neu laden",
     "loginDisabledHint": "Warte, bis der Assistent geantwortet hat"
+  },
+  "ads": {
+    "nav": "Werbung",
+    "title": "Werbung",
+    "connect_button": "Verbinden",
+    "disconnect_button": "Trennen"
   }
 }

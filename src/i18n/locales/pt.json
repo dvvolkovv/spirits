@@ -2627,5 +2627,11 @@
     },
     "reload": "Atualizar",
     "loginDisabledHint": "Aguarde até o assistente responder"
+  },
+  "ads": {
+    "nav": "Publicidade",
+    "title": "Publicidade",
+    "connect_button": "Conectar",
+    "disconnect_button": "Desconectar"
   }
 }

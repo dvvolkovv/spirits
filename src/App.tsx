@@ -32,6 +32,7 @@ const ProfileView = lazy(() => import('./components/profile/ProfileView'));
 const NetworkingPage = lazy(() => import('./pages/NetworkingPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AdsPage = lazy(() => import('./components/ads/UserAdsView'));
 const PaymentSuccessPage = lazy(() => import('./pages/PaymentSuccessPage'));
 const TokenPurchasePage = lazy(() => import('./pages/TokenPurchasePage'));
 const AuthEmailConfirmPage = lazy(() => import('./pages/AuthEmailConfirmPage'));
@@ -267,6 +268,8 @@ const AppContent: React.FC = () => {
             <Route path="/referral" element={<LegacyProfileRedirect from="referral" />} />
             <Route path="/image-gen" element={<LegacyStudioRedirect tab="images" />} />
             <Route path="/video" element={<LegacyStudioRedirect tab="video" />} />
+const AdsPage = lazy(() => import('./components/ads/UserAdsView'));
+            <Route path="/ads" element={<AdsPage />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/contact-requests" element={<ContactRequestsPage />} />

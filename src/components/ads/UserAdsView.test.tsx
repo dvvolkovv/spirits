@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+/**
+ * Раздел «Реклама»: что видит человек.
+ *
+ * Главное — обязательная фраза у «Отключить» (иначе человек считает, что
+ * отозвал доступ), строка «Без кампании» (иначе итог не сходится с суммой
+ * строк) и то, что введённый секрет не оседает ни в хранилище браузера, ни в адресе.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { byButton, byLabel, byLink, clickAsync, flush, mount, tRu, type, visibleText } from '../../test/dom';
+import type { Mounted } from '../../test/dom';
+import UserAdsView, { VK_API_ACCESS_URL } from './UserAdsView';
+import { apiClient } from '../../services/apiClient';
+
+vi.mock('react-i18next', async () => {
+  const { tRu: t } = await import('../../test/dom');
+  return { useTranslation: () => ({ t, i18n: { language: 'ru' } }) };
+});
+vi.mock('../../services/apiClient', () => ({
+  apiClient: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
+}));
+
+const api = vi.mocked(apiClient);
+const ok = (body: unknown) => ({ ok: true, json: async () => body }) as any;
+const fail = (body: unknown) => ({ ok: false, status: 400, json: async () => body }) as any;
+const settle = async () => { await flush(); await flush(); await flush(); };
+
+const SECRET = 'СЕКРЕТ-ЗНАЧЕНИЕ-12345';
+const dashboard = {
+  campaigns: [
+    { planId: 1, name: 'Весенняя акция', state: 'delivering', shows: 1000, clicks: 50, spent: 500, ctr: 5, cpc: 10, banners: [] },
+  ],
+  unassignedBanners: [{ bannerId: 77, name: '', state: 'unknown', shows: 200, clicks: 0, spent: 40 }],
+  totals: { shows: 1200, clicks: 50, spent: 540 },
+  updatedAt: '2026-12-17T10:00:00.000Z',
+};
+const connected = { connected: true, cabinetName: 'Салон Анны', checkedAt: '2026-12-17T10:00:00.000Z', lastReason: null };
+
+let view: Mounted | null = null;
+const render = () => { view = mount(<UserAdsView />); return view.container; };
+
+beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); window.history.replaceState({}, '', '/ads'); });
+afterEach(() => { view?.unmount(); view = null; });
+
+describe('раздел «Реклама»: не подключён', () => {
+  beforeEach(() => {
+    api.get.mockResolvedValue(ok({ connected: false, cabinetName: null, checkedAt: null, lastReason: null }));
+  });
+
+  it('форма с двумя полями и подсказкой, как получить ключ; без рекламного жаргона', async () => {
+    const c = render();
+    await settle();
+    expect(byLabel(c, /client_id/)).not.toBeNull();
+    expect(byLabel(c, /client_secret/)).not.toBeNull();
+    expect(byLabel(c, /client_secret/)!.type).toBe('password');
+    const text = visibleText(c);
+    expect(text).toContain(tRu('ads.step1'));
+    expect(text).toContain(tRu('ads.step4'));
+    expect(byLink(c, new RegExp(tRu('ads.open_vk')))!.getAttribute('href')).toBe(VK_API_ACCESS_URL);
+    expect(text).not.toMatch(/CTR|CPC|CPM|impression/i);
+  });
+
+  it('ключи уходят одним POST /connect и нигде не остаются: ни в хранилище, ни в адресе, ни в полях', async () => {
+    api.post.mockResolvedValue(ok({ connected: true, cabinetName: 'Салон Анны' }));
+    const c = render();
+    await settle();
+    type(byLabel(c, /client_id/)!, '  cid-1 ');
+    type(byLabel(c, /client_secret/)!, SECRET);
+    api.get.mockResolvedValue(ok(connected));
+    await clickAsync(byButton(c, new RegExp(tRu('ads.connect_button')))!);
+    await settle();
+
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post).toHaveBeenCalledWith('/webhook/vk-ads/connect', { clientId: 'cid-1', clientSecret: SECRET });
+    const dump = JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + window.location.href;
+    expect(dump).not.toContain(SECRET);
+    // Ни в одном GET секрета нет — он ходит только телом POST.
+    expect(JSON.stringify(api.get.mock.calls)).not.toContain(SECRET);
+    // После подключения поле секрета не рендерится вовсе.
+    expect(visibleText(c)).toContain('Салон Анны');
+    expect(c.querySelector('input[type=password]')).toBeNull();
+  });
+
+  it('отказ VK объясняется человеческим текстом по коду причины; ключ не очищается', async () => {
+    api.post.mockResolvedValue(fail({ error: 'bad_key', message: 'ТЕКСТ СЕРВЕРА' }));
+    const c = render();
+    await settle();
+    type(byLabel(c, /client_id/)!, 'cid');
+    type(byLabel(c, /client_secret/)!, SECRET);
+    await clickAsync(byButton(c, new RegExp(tRu('ads.connect_button')))!);
+    await settle();
+    expect(visibleText(c)).toContain(tRu('ads.err_bad_key'));
+    expect(visibleText(c)).not.toContain('ТЕКСТ СЕРВЕРА');
+  });
+
+  it('пустые поля — запрос не уходит', async () => {
+    const c = render();
+    await settle();
+    await clickAsync(byButton(c, new RegExp(tRu('ads.connect_button')))!);
+    expect(api.post).not.toHaveBeenCalled();
+    expect(visibleText(c)).toContain(tRu('ads.fill_both'));
+  });
+});
+
+describe('раздел «Реклама»: подключён', () => {
+  beforeEach(() => {
+    api.get.mockImplementation(async (url: string) => (url.includes('dashboard') ? ok(dashboard) : ok(connected)));
+  });
+
+  it('у кнопки «Отключить» — обязательная фраза и ссылка на место в VK', async () => {
+    const c = render();
+    await settle();
+    expect(byButton(c, new RegExp(tRu('ads.disconnect_button')))).not.toBeNull();
+    expect(visibleText(c)).toContain(
+      'Отключение удалит ключ у нас. Сам ключ останется рабочим, пока вы не удалите приложение в своём кабинете VK',
+    );
+    expect(byLink(c, new RegExp(tRu('ads.disconnect_vk_link')))!.getAttribute('href')).toBe(VK_API_ACCESS_URL);
+  });
+
+  it('имя кабинета, время проверки, кампании и итог; «Без кампании» показана, итог сходится', async () => {
+    const c = render();
+    await settle();
+    const text = visibleText(c);
+    expect(text).toContain('Салон Анны');
+    expect(text).toContain('Весенняя акция');
+    expect(text).toContain(tRu('ads.unassigned_title'));
+    expect(text).toContain(tRu('ads.unnamed_banner', { id: 77 }));
+    // 500 + 40 = 540: итог равен сумме видимых строк
+    expect(text).toMatch(/540,00\s*₽/);
+    expect(api.get).toHaveBeenCalledWith('/webhook/vk-ads/dashboard?windowDays=30');
+  });
+
+  it('последняя проверка не удалась — причина словами, без свободного текста', async () => {
+    api.get.mockImplementation(async (url: string) =>
+      url.includes('dashboard') ? ok(dashboard) : ok({ ...connected, lastReason: 'no_rights' }));
+    const c = render();
+    await settle();
+    expect(visibleText(c)).toContain(tRu('ads.reason_no_rights'));
+  });
+
+  it('«Отключить» шлёт DELETE и возвращает форму', async () => {
+    api.delete.mockResolvedValue({ ok: true, status: 204 } as any);
+    const c = render();
+    await settle();
+    api.get.mockResolvedValue(ok({ connected: false, cabinetName: null, checkedAt: null, lastReason: null }));
+    await clickAsync(byButton(c, new RegExp(tRu('ads.disconnect_button')))!);
+    await settle();
+    expect(api.delete).toHaveBeenCalledWith('/webhook/vk-ads/account');
+    expect(byLabel(c, /client_secret/)).not.toBeNull();
+  });
+
+  it('цифр ещё нет — объясняет, а не рисует нули', async () => {
+    api.get.mockImplementation(async (url: string) =>
+      url.includes('dashboard')
+        ? ok({ campaigns: [], unassignedBanners: [], totals: { shows: 0, clicks: 0, spent: 0 }, updatedAt: null })
+        : ok(connected));
+    const c = render();
+    await settle();
+    expect(visibleText(c)).toContain(tRu('ads.no_data'));
+  });
+});

@@ -2219,5 +2219,11 @@
     },
     "reload": "刷新",
     "loginDisabledHint": "请等待助手回答完毕"
+  },
+  "ads": {
+    "nav": "广告",
+    "title": "广告",
+    "connect_button": "连接",
+    "disconnect_button": "断开"
   }
 }

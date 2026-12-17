@@ -123,6 +123,7 @@ export const SECTION_LINKS: readonly string[] = [
   ...PROFILE_CARDS.map((card) => `/profile?open=${card}`),
   '/help',
   '/support',
+  '/ads',
 ];
 
 /**
@@ -202,6 +203,7 @@ const CABINET_ROUTES = new Set([
   'video',
   'help',
   'support',
+  'ads',
   'contact-requests',
   'settings',
   'referral',
