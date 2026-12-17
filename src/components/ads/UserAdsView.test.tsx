@@ -158,4 +158,20 @@ describe('раздел «Реклама»: подключён', () => {
     await settle();
     expect(visibleText(c)).toContain(tRu('ads.no_data'));
   });
+
+  it('сводка не загрузилась (500, сбой сети, битый ответ) — отдельный текст, а не «цифр пока нет»', async () => {
+    const cases: Array<() => Promise<any>> = [
+      async () => ({ ok: false, status: 500, json: async () => ({}) }),
+      async () => { throw new Error('network'); },
+      async () => ok({ nonsense: true }),
+    ];
+    for (const bad of cases) {
+      api.get.mockImplementation(async (url: string) => (url.includes('dashboard') ? bad() : ok(connected)));
+      const c = render();
+      await settle();
+      expect(visibleText(c)).toContain(tRu('ads.stats_error'));
+      expect(visibleText(c)).not.toContain(tRu('ads.no_data'));
+      view?.unmount(); view = null;
+    }
+  });
 });

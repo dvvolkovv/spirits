@@ -59,6 +59,8 @@ const UserAdsView: React.FC = () => {
   const [dash, setDash] = useState<Dashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  // Сводка не загрузилась (сбой/битый ответ) — это НЕ «цифр пока нет»: тексты разные.
+  const [dashFailed, setDashFailed] = useState(false);
   const [clientId, setClientId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,12 +80,20 @@ const UserAdsView: React.FC = () => {
       const acc: Account = await r.json();
       setAccount(acc);
       if (acc.connected) {
-        const d = await apiClient.get(`/webhook/vk-ads/dashboard?windowDays=${WINDOW_DAYS}`);
-        const parsed = d.ok ? await d.json() : null;
-        // Форму ответа проверяем: битый ответ — «цифр нет», а не упавший экран.
-        setDash(parsed && Array.isArray(parsed.campaigns) && Array.isArray(parsed.unassignedBanners) && parsed.totals ? parsed : null);
+        let parsed: any = null;
+        try {
+          const d = await apiClient.get(`/webhook/vk-ads/dashboard?windowDays=${WINDOW_DAYS}`);
+          parsed = d.ok ? await d.json() : null;
+        } catch {
+          parsed = null;
+        }
+        // Форму ответа проверяем: битый ответ — отдельная ошибка, а не упавший экран и не «цифр нет».
+        const valid = parsed && Array.isArray(parsed.campaigns) && Array.isArray(parsed.unassignedBanners) && parsed.totals;
+        setDash(valid ? parsed : null);
+        setDashFailed(!valid);
       } else {
         setDash(null);
+        setDashFailed(false);
       }
     } catch {
       setLoadFailed(true);
@@ -280,7 +290,9 @@ const UserAdsView: React.FC = () => {
           {dash?.updatedAt && (
             <div className="text-xs text-gray-500 mb-3">{t('ads.updated_at', { when: when(dash.updatedAt) })}</div>
           )}
-          {noData || !dash ? (
+          {dashFailed ? (
+            <p role="alert" className="text-sm text-red-700">{t('ads.stats_error')}</p>
+          ) : noData || !dash ? (
             <p className="text-sm text-gray-600">{t('ads.no_data')}</p>
           ) : (
             <div className="overflow-x-auto">

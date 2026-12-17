@@ -2695,6 +2695,7 @@
     "stats_title": "Campaigns for the last {{days}} days",
     "updated_at": "Numbers updated: {{when}}",
     "no_data": "No numbers yet — the first import takes up to an hour after connecting.",
+    "stats_error": "Could not load the numbers. That does not mean there are none: refresh the page or try again later.",
     "no_campaigns": "There are no campaigns in the account yet.",
     "total": "Total",
     "shows": "Shown",

@@ -268,7 +268,6 @@ const AppContent: React.FC = () => {
             <Route path="/referral" element={<LegacyProfileRedirect from="referral" />} />
             <Route path="/image-gen" element={<LegacyStudioRedirect tab="images" />} />
             <Route path="/video" element={<LegacyStudioRedirect tab="video" />} />
-const AdsPage = lazy(() => import('./components/ads/UserAdsView'));
             <Route path="/ads" element={<AdsPage />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/support" element={<SupportPage />} />
