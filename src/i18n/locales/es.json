@@ -2248,7 +2248,7 @@
     "loading": "Cargando…",
     "load_error": "No se pudo cargar la sección. Actualiza la página o inténtalo más tarde.",
     "connect_title": "Conecta tu cuenta publicitaria de VK",
-    "connect_intro": "Para mostrar las cifras necesitamos acceso de solo lectura a las estadísticas de tu cuenta de VK Ads. Lleva un par de minutos:",
+    "connect_intro": "Para mostrar las cifras necesitamos acceso a tu cuenta de VK Ads. Solo lo usamos para leer las estadísticas. Lleva un par de minutos:",
     "step1": "Abre tu cuenta de VK Ads y ve a Ajustes → Acceso a la API.",
     "step2": "Crea una aplicación (cualquier nombre, por ejemplo «Linkeon»).",
     "step3": "Copia de ella dos valores: client_id y client_secret.",

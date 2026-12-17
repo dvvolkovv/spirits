@@ -2230,7 +2230,7 @@
     "loading": "加载中…",
     "load_error": "无法加载此栏目。请刷新页面或稍后再试。",
     "connect_title": "连接您的 VK 广告账户",
-    "connect_intro": "要显示数据，我们需要以只读方式访问您 VK Ads 账户的统计信息。只需几分钟：",
+    "connect_intro": "要显示数据，我们需要访问您的 VK Ads 账户。我们仅用它来读取统计数据。只需几分钟：",
     "step1": "打开您的 VK Ads 账户，进入“设置”→“API 访问”。",
     "step2": "创建一个应用（名称随意，例如“Linkeon”）。",
     "step3": "从中复制两个值：client_id 和 client_secret。",

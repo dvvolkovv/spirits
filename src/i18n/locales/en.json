@@ -2669,7 +2669,7 @@
     "loading": "Loading…",
     "load_error": "Could not load this section. Refresh the page or try again later.",
     "connect_title": "Connect your VK ad account",
-    "connect_intro": "To show the numbers we need read-only access to your VK Ads account statistics. It takes a couple of minutes:",
+    "connect_intro": "To show the numbers we need access to your VK Ads account. We use it only to read statistics. It takes a couple of minutes:",
     "step1": "Open your VK Ads account and go to Settings → API access.",
     "step2": "Create an application (any name, for example “Linkeon”).",
     "step3": "Copy two values from it: client_id and client_secret.",

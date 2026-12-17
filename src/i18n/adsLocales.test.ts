@@ -15,7 +15,7 @@ const adsOf = (l: string): Record<string, string> => LOCALES[l].ads;
 // (create_ads). «Только чтение» — свойство нашего кода, а не выдаваемого доступа,
 // поэтому в экране подключения этой фразы быть не должно ни в одной локали.
 const READ_ONLY_CLAIMS: RegExp[] = [
-  /только\s+(на\s+|для\s+)?чтени/i,
+  /только\s+на\s+чтени|только\s+чтени|только\s+для\s+чтения(?!\s+статистик)/i,
   /read[\s-]*only/i,
   /Lesezugriff|nur\s+lesend|schreibgesch/i,
   /lecture\s+seule/i,
@@ -50,7 +50,7 @@ describe('ads.*: единый регистр', () => {
   });
 
   it('pt: европейский вариант, как остальной файл', () => {
-    const banned = /seção|conosco|você|\bsalv[ao]s?\b|criptograf|Conectar|Desconectar|conex[ãa]o|Excluir|\bexclua\b|do mesma|do mesmo aplica/i;
+    const banned = /seção|conosco|você|\bsalv[ao]s?\b|criptograf|conect|conex[ãa]o|Excluir|\bexclua\b|do mesma|do mesmo aplica/i;
     for (const [k, v] of Object.entries(adsOf('pt'))) {
       expect(v, `pt: ads.${k}`).not.toMatch(banned);
     }
