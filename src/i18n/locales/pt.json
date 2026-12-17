@@ -2659,7 +2659,7 @@
     "reason_no_rights": "A última verificação falhou: a chave não tem acesso às estatísticas. Verifique as permissões da aplicação no VK.",
     "reason_unavailable": "A última verificação falhou: o VK não respondeu. Tentaremos novamente de forma automática.",
     "disconnect_note": "Ao desligar, apagaremos a chave do nosso lado. A chave em si continuará a funcionar até eliminar a aplicação na sua conta do VK.",
-    "disconnect_vk_link": "Onde excluir a aplicação no VK",
+    "disconnect_vk_link": "Onde eliminar a aplicação no VK",
     "disconnect_error": "Não foi possível desligar. Tente novamente.",
     "stats_title": "Campanhas dos últimos {{days}} dias",
     "updated_at": "Números atualizados: {{when}}",
