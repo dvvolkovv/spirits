@@ -79,7 +79,9 @@ const UserAdsView: React.FC = () => {
       setAccount(acc);
       if (acc.connected) {
         const d = await apiClient.get(`/webhook/vk-ads/dashboard?windowDays=${WINDOW_DAYS}`);
-        setDash(d.ok ? await d.json() : null);
+        const parsed = d.ok ? await d.json() : null;
+        // Форму ответа проверяем: битый ответ — «цифр нет», а не упавший экран.
+        setDash(parsed && Array.isArray(parsed.campaigns) && Array.isArray(parsed.unassignedBanners) && parsed.totals ? parsed : null);
       } else {
         setDash(null);
       }

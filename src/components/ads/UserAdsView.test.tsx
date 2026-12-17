@@ -66,7 +66,7 @@ describe('раздел «Реклама»: не подключён', () => {
     await settle();
     type(byLabel(c, /client_id/)!, '  cid-1 ');
     type(byLabel(c, /client_secret/)!, SECRET);
-    api.get.mockResolvedValue(ok(connected));
+    api.get.mockImplementation(async (url: string) => (url.includes('dashboard') ? ok(dashboard) : ok(connected)));
     await clickAsync(byButton(c, new RegExp(tRu('ads.connect_button')))!);
     await settle();
 
