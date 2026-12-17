@@ -287,9 +287,11 @@
     "file_upload_error_detail": "Fehler beim Hochladen: {{status}} {{statusText}}",
     "file_uploaded_message": "Datei hochgeladen: {{name}}",
     "my_custom_assistants": "Meine",
-    "fresh_mode_on_title": "Neustart aktiv: Der Assistent sieht weder bisherigen Verlauf noch Aufgaben (dein Profil wird trotzdem weiter ergänzt). Klick, um zum normalen Chat zurückzukehren.",
-    "fresh_mode_off_title": "Neustart: Gespräch ohne bisherigen Verlauf und Aufgaben beginnen. Dein Profil wird weiter ergänzt.",
+    "fresh_mode_off_title": "Neustart: Der Assistent berücksichtigt frühere Nachrichten nicht mehr. Der Chat bleibt erhalten, dein Profil sieht er weiterhin.",
     "fresh_mode_label": "Neustart",
+    "fresh_confirm": "Neu starten? Der Assistent berücksichtigt die Nachrichten oben nicht mehr. Der Chat bleibt erhalten.",
+    "fresh_divider": "Neustart — der Assistent sieht die Nachrichten oben nicht",
+    "fresh_failed": "Neustart hat nicht geklappt. Versuch es noch einmal.",
     "copy_message": "Antwort kopieren",
     "listen": "Anhören",
     "listen_loading": "Wird vertont…",
@@ -304,6 +306,9 @@
     "listen_tap_again": "Die Audiodatei ist bereit – noch einmal auf „Anhören“ tippen",
     "copied": "Kopiert",
     "copy": "Kopieren",
+    "redraw": "Neu zeichnen",
+    "redraw_title": "Den Assistenten bitten, das Bild neu zu zeichnen und Verzerrungen zu beheben",
+    "redraw_request": "Zeichne das letzte Bild neu: Behebe Verzerrungen – zu viele oder fehlende Arme, Beine, Finger, seltsame Gesichter.",
     "my_assistants_label": "Meine",
     "assistant_role_accountant": "Buchhalter",
     "assistant_role_lawyer": "Anwalt",
@@ -446,6 +451,7 @@
       "delete_confirm": "Diesen Aktionsplan löschen? Das kann nicht rückgängig gemacht werden.",
       "unsaved_confirm": "Ohne Speichern der Änderungen schließen?",
       "error": "Plan konnte nicht geladen oder gespeichert werden. Versuche es erneut.",
+      "not_enough": "Das Gespräch ist noch zu kurz für einen Plan: Dafür braucht es mindestens eine Frage von dir und die Antwort des Assistenten. Nach „Neustart“ basiert der Plan nur auf dem neuen Gespräch.",
       "retry": "Erneut versuchen",
       "disclaimer": "Dieser Plan ist ein Vorschlag des Assistenten, keine verbindliche Empfehlung. Prüfe wichtige rechtliche, medizinische und finanzielle Schritte."
     },
@@ -462,7 +468,7 @@
       "tab_media": "Medien",
       "tab_files": "Dateien",
       "empty_media": "Hier erscheinen Bilder und Videos aus diesem Gespräch",
-      "empty_files": "Hier erscheinen Dateien, die der Assistent erstellt",
+      "empty_files": "Hier erscheinen Dateien, die der Assistent erstellt, und Dateien, die du hochlädst",
       "load_error": "Laden fehlgeschlagen",
       "retry": "Erneut versuchen",
       "download": "Herunterladen",
@@ -473,7 +479,13 @@
       "unsaved": "Nicht gespeichert: {{n}}",
       "unsaved_hint": "Die Datei lag auf einem temporären Server und wurde gelöscht",
       "video": "Video",
-      "image": "Bild"
+      "image": "Bild",
+      "uploaded_by_you": "Von dir hochgeladen",
+      "from_telegram": "Aus Telegram",
+      "delete": "Löschen",
+      "delete_confirm": "„{{name}}“ löschen? Assistenten können die Datei dann nicht mehr öffnen.",
+      "delete_failed": "Die Datei konnte nicht gelöscht werden. Bitte versuch es noch mal.",
+      "note_label": "Kommentar des Assistenten"
     }
   },
   "profile": {
@@ -1087,15 +1099,15 @@
       },
       {
         "title": "Bilder erstellen",
-        "desc": "Im Bereich „Bildgenerator“ oder direkt im Chat: „zeichne …“. Bilder lassen sich bearbeiten, kombinieren oder in ein Video verwandeln."
+        "desc": "„Studio“ → „Bilder“ oder direkt im Chat: „zeichne …“. Bilder lassen sich bearbeiten, kombinieren oder in ein Video verwandeln."
       },
       {
         "title": "Videogenerierung",
-        "desc": "Bereich Video. Clips von Gemini Omni mit Ton: nach Beschreibung oder nach Fotos einer Person, im Hoch- oder Querformat, 8 bis 60 Sekunden."
+        "desc": "„Studio“ → „Video“. Clips von Gemini Omni mit Ton: nach Beschreibung oder nach Fotos einer Person, im Hoch- oder Querformat, 8 bis 60 Sekunden."
       },
       {
         "title": "Studio",
-        "desc": "Eigene Assistenten, Telegram-Bots für deine Gruppen und Produkte – eine Website oder ein Bot, den Linkeon hostet und nach deinen Wünschen weiterentwickelt."
+        "desc": "Bild- und Videogeneratoren, eigene Assistenten, Telegram-Bots für deine Gruppen und Produkte – eine Website oder ein Bot, den Linkeon hostet und nach deinen Wünschen weiterentwickelt."
       },
       {
         "title": "Profil und Einstellungen",
@@ -1149,11 +1161,11 @@
       },
       {
         "q": "Wie generiere ich Bilder?",
-        "a": "Zwei Wege:\n\n• Im Chat – bitte den Assistenten: „zeichne …“ oder „erstelle ein Bild …“.\n• Im Bereich „Bildgenerator“ – gib eine Beschreibung ein und starte die Generierung.\n\nNormale Qualität kostet 5000 Tokens, HD (4K) 10 000. Ein fertiges Bild kannst du bearbeiten, mit anderen kombinieren oder in ein Video verwandeln."
+        "a": "Zwei Wege:\n\n• Im Chat – bitte den Assistenten: „zeichne …“ oder „erstelle ein Bild …“.\n• In „Studio“ → „Bilder“ – gib eine Beschreibung ein und starte die Generierung.\n\nNormale Qualität kostet 5000 Tokens, HD (4K) 10 000. Ein fertiges Bild kannst du bearbeiten, mit anderen kombinieren oder in ein Video verwandeln."
       },
       {
         "q": "Wie erstelle ich ein Video?",
-        "a": "Bereich Video. Die Clips erstellt Gemini Omni — direkt mit Ton und synchroner Sprache.\n\n• Beschreibe die Szene im Eingabefeld. Wenn im Clip jemand spricht, schreib den Text direkt dazu: Gemini Omni spricht ihn selbst, mit passenden Lippenbewegungen.\n• Du willst ein Video mit einer bestimmten Person? Füge bis zu 3 Fotos von ihr aus verschiedenen Blickwinkeln hinzu (auch aus deinen eigenen Bildern). Ohne Fotos entsteht der Clip nur aus der Beschreibung.\n• Format — Hochformat 9:16 für Social Media oder Querformat 16:9, Auflösung 1080p oder 720p, Länge von 8 bis 60 Sekunden.\n• „Mit meiner Stimme vertonen“ — der Clip spricht mit deiner eigenen Stimme (dafür brauchst du eine Stimmprobe).\n\nDie Token-Kosten stehen auf dem Button „Erstellen“ — sie hängen von Länge und Format ab. Fertige Videos erscheinen im Tab „Meine Videos“ — du kannst sie herunterladen, teilen oder mit denselben Einstellungen neu erstellen."
+        "a": "„Studio“ → „Video“. Die Clips erstellt Gemini Omni — direkt mit Ton und synchroner Sprache.\n\n• Beschreibe die Szene im Eingabefeld. Wenn im Clip jemand spricht, schreib den Text direkt dazu: Gemini Omni spricht ihn selbst, mit passenden Lippenbewegungen.\n• Du willst ein Video mit einer bestimmten Person? Füge bis zu 3 Fotos von ihr aus verschiedenen Blickwinkeln hinzu (auch aus deinen eigenen Bildern). Ohne Fotos entsteht der Clip nur aus der Beschreibung.\n• Format — Hochformat 9:16 für Social Media oder Querformat 16:9, Auflösung 1080p oder 720p, Länge von 8 bis 60 Sekunden.\n• „Mit meiner Stimme vertonen“ — der Clip spricht mit deiner eigenen Stimme (dafür brauchst du eine Stimmprobe).\n\nDie Token-Kosten stehen auf dem Button „Erstellen“ — sie hängen von Länge und Format ab. Fertige Videos erscheinen im Tab „Meine Videos“ — du kannst sie herunterladen, teilen oder mit denselben Einstellungen neu erstellen."
       },
       {
         "q": "Wie lade ich Tokens auf?",
@@ -1173,7 +1185,7 @@
       },
       {
         "q": "Was ist „Studio“?",
-        "a": "„Studio“ hat drei Tabs:\n\n• „Assistenten“ – eigene Assistenten mit eigener Rolle und eigenen Anweisungen.\n• „Telegram-Bots“ – ein Bot mit Assistent für deine Telegram-Gruppe; dafür verknüpfst du dein Telegram im Profil.\n• „Produkte“ – deine Website oder dein Telegram-Bot: Domain, Server und Updates übernimmt Linkeon, Änderungen wünschst du dir in eigenen Worten. Für die ersten zwei Produkte ist der erste Monat kostenlos (gelöschte zählen mit), danach wird die Miete in Tokens bezahlt; bis zu zwei Produkte gleichzeitig pro Konto."
+        "a": "„Studio“ hat fünf Tabs:\n\n• „Bilder“ – Bilder und Banner nach Beschreibung; fertige kannst du bearbeiten, kombinieren oder in ein Video verwandeln.\n• „Video“ – Clips mit Ton nach Beschreibung oder nach Fotos einer Person.\n• „Assistenten“ – eigene Assistenten mit eigener Rolle und eigenen Anweisungen.\n• „Telegram-Bots“ – ein Bot mit Assistent für deine Telegram-Gruppe; dafür verknüpfst du dein Telegram im Profil.\n• „Produkte“ – deine Website oder dein Telegram-Bot: Domain, Server und Updates übernimmt Linkeon, Änderungen wünschst du dir in eigenen Worten. Für die ersten zwei Produkte ist der erste Monat kostenlos (gelöschte zählen mit), danach wird die Miete in Tokens bezahlt; bis zu zwei Produkte gleichzeitig pro Konto."
       },
       {
         "q": "Wie verbinde ich einen Kalender und Benachrichtigungen?",
@@ -1181,7 +1193,7 @@
       },
       {
         "q": "Wie beginne ich ein Gespräch von vorn?",
-        "a": "Schalte „Neustart“ in der Kopfzeile des Chats ein: Der Assistent sieht deinen bisherigen Verlauf und deine Aufgaben nicht, dein Profil wird aber weiter ergänzt. Schaltest du es aus, geht das Gespräch mit dem bisherigen Kontext weiter."
+        "a": "Tippe in der Kopfzeile des Chats auf „Neustart“ (auf dem Handy im Menü „⋯“) und bestätige. Ab dieser Stelle berücksichtigt der Assistent frühere Nachrichten nicht mehr: Er sieht dein Profil und das neue Gespräch. Der Chat bleibt erhalten, eine Trennlinie zeigt, wo das Gedächtnis des Assistenten beginnt. Den früheren Kontext kannst du nicht zurückholen – du kannst nur ab einer neuen Stelle von vorn beginnen."
       },
       {
         "q": "Gibt es eine mobile App?",
@@ -1549,6 +1561,8 @@
     "nav": "Studio",
     "title": "Studio",
     "tabs": {
+      "images": "Bilder",
+      "video": "Video",
       "agents": "Assistenten",
       "bots": "Telegram-Bots",
       "products": "Produkte"
@@ -1815,7 +1829,9 @@
     },
     "studio": {
       "agents_subtitle": "Persönliche KI-Assistenten – verfügbar unter /chat",
-      "bots_subtitle": "Telegram-Bots für deine Gruppen"
+      "bots_subtitle": "Telegram-Bots für deine Gruppen",
+      "images_subtitle": "Bilder und Banner nach Beschreibung",
+      "video_subtitle": "Clips mit Ton – nach Beschreibung oder Foto"
     },
     "talerid_login_failed": "Anmeldung über Taler ID fehlgeschlagen. Versuche es noch einmal",
     "talerid_login_expired": "Der Anmeldelink ist abgelaufen – melde dich erneut an",

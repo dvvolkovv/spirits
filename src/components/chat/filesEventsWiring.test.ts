@@ -33,11 +33,12 @@ describe('события панели «Медиа и файлы»', () => {
   it('openFilesPanel открывает панель и шлёт chat_files_panel_open', () => {
     const b = body("const openFilesPanel = (entry: 'header' | 'menu') => {");
     expect(b).toContain('setShowFilesPanel(true)');
-    expect(b).toMatch(/trackAuthed\('chat_files_panel_open', user\.phone, \{ assistantId: selectedAssistant\.id, fresh: !!freshTs, entry \}\)/);
+    expect(b).toMatch(/trackAuthed\('chat_files_panel_open', user\.phone, \{ assistantId: selectedAssistant\.id, entry \}\)/);
   });
 
+  // grid — «Скачать» под плиткой загрузки без превью в сетке «Медиа».
   it('скачивание из панели шлёт chat_files_download', () => {
-    const b = body("const trackFilesDownload = (kind: ChatFileKind, from: 'list' | 'viewer') => {");
+    const b = body("const trackFilesDownload = (kind: ChatFileKind, from: 'list' | 'viewer' | 'grid') => {");
     expect(b).toContain("trackAuthed('chat_files_download', user.phone, { kind, from })");
     expect(SRC).toContain('onDownload={trackFilesDownload}');
   });

@@ -288,9 +288,11 @@
     "file_upload_error_detail": "Erreur d'envoi du fichier : {{status}} {{statusText}}",
     "file_uploaded_message": "Fichier envoyé : {{name}}",
     "my_custom_assistants": "Les miens",
-    "fresh_mode_on_title": "Page blanche activée : l'assistant ne voit ni l'historique ni les tâches passées (le profil continue de se remplir). Clique pour revenir au dialogue normal.",
-    "fresh_mode_off_title": "Page blanche : démarre une conversation sans historique ni tâches passées. Le profil continue de se remplir.",
+    "fresh_mode_off_title": "Page blanche : l'assistant ne tient plus compte des messages précédents. La conversation reste, et il voit toujours ton profil.",
     "fresh_mode_label": "Page blanche",
+    "fresh_confirm": "Repartir de zéro ? L'assistant ne tiendra plus compte des messages ci-dessus. La conversation reste.",
+    "fresh_divider": "Page blanche — l'assistant ne voit pas les messages ci-dessus",
+    "fresh_failed": "Impossible de repartir de zéro. Réessaie.",
     "copy_message": "Copier la réponse",
     "listen": "Écouter",
     "listen_loading": "Synthèse vocale…",
@@ -305,6 +307,9 @@
     "listen_tap_again": "L’audio est prêt — appuyez de nouveau sur « Écouter »",
     "copied": "Copié",
     "copy": "Copier",
+    "redraw": "Redessiner",
+    "redraw_title": "Demander à l'assistant de redessiner l'image et de corriger les déformations",
+    "redraw_request": "Redessine la dernière image : corrige les déformations (bras, jambes ou doigts en trop ou manquants, visages étranges).",
     "my_assistants_label": "Les miens",
     "assistant_role_accountant": "Comptable",
     "assistant_role_lawyer": "Juriste",
@@ -449,6 +454,7 @@
       "delete_confirm": "Supprimer ce plan d'action ? Cette action est irréversible.",
       "unsaved_confirm": "Fermer sans enregistrer les modifications ?",
       "error": "Impossible de charger ou d'enregistrer le plan. Réessaie.",
+      "not_enough": "La conversation est encore trop courte pour un plan : il faut au moins une question de ta part et la réponse de l'assistant. Après « Page blanche », le plan ne s'appuie que sur la nouvelle conversation.",
       "retry": "Réessayer",
       "disclaimer": "Ce plan est proposé par l'assistant, ce n'est pas une recommandation définitive. Vérifie les étapes juridiques, médicales et financières importantes."
     },
@@ -465,7 +471,7 @@
       "tab_media": "Médias",
       "tab_files": "Fichiers",
       "empty_media": "Les images et vidéos de cette conversation apparaîtront ici",
-      "empty_files": "Les fichiers créés par l'assistant apparaîtront ici",
+      "empty_files": "Les fichiers créés par l'assistant et ceux que tu envoies apparaîtront ici",
       "load_error": "Échec du chargement",
       "retry": "Réessayer",
       "download": "Télécharger",
@@ -476,7 +482,13 @@
       "unsaved": "Non enregistrés : {{n}}",
       "unsaved_hint": "Le fichier était sur un serveur temporaire et a été supprimé",
       "video": "Vidéo",
-      "image": "Image"
+      "image": "Image",
+      "uploaded_by_you": "Envoyé par toi",
+      "from_telegram": "Depuis Telegram",
+      "delete": "Supprimer",
+      "delete_confirm": "Supprimer « {{name}} » ? Les assistants ne pourront plus l'ouvrir.",
+      "delete_failed": "Impossible de supprimer le fichier. Réessaie.",
+      "note_label": "Commentaire de l'assistant"
     }
   },
   "profile": {
@@ -1090,15 +1102,15 @@
       },
       {
         "title": "Génération d'images",
-        "desc": "La section « Générateur d'images » ou directement dans le chat : « dessine… ». Les images peuvent être retouchées, combinées ou transformées en vidéo."
+        "desc": "« Studio » → « Images » ou directement dans le chat : « dessine… ». Les images peuvent être retouchées, combinées ou transformées en vidéo."
       },
       {
         "title": "Génération de vidéo",
-        "desc": "Section Vidéo. Des clips Gemini Omni avec le son : à partir d'une description ou de photos d'une personne, en vertical ou en horizontal, de 8 à 60 secondes."
+        "desc": "« Studio » → « Vidéo ». Des clips Gemini Omni avec le son : à partir d'une description ou de photos d'une personne, en vertical ou en horizontal, de 8 à 60 secondes."
       },
       {
         "title": "Studio",
-        "desc": "Tes propres assistants, des bots Telegram pour tes groupes et des produits : un site ou un bot que Linkeon héberge et fait évoluer à ta demande."
+        "desc": "Des générateurs d'images et de vidéos, tes propres assistants, des bots Telegram pour tes groupes et des produits : un site ou un bot que Linkeon héberge et fait évoluer à ta demande."
       },
       {
         "title": "Profil et paramètres",
@@ -1152,11 +1164,11 @@
       },
       {
         "q": "Comment générer des images ?",
-        "a": "Deux façons :\n\n• Dans le chat : demande à l'assistant « dessine… » ou « crée une image… ».\n• Dans la section « Générateur d'images » : saisis une description et lance la génération.\n\nLa qualité normale coûte 5 000 jetons, la HD (4K) 10 000. Une image terminée peut être retouchée, combinée avec d'autres ou transformée en vidéo."
+        "a": "Deux façons :\n\n• Dans le chat : demande à l'assistant « dessine… » ou « crée une image… ».\n• Dans « Studio » → « Images » : saisis une description et lance la génération.\n\nLa qualité normale coûte 5 000 jetons, la HD (4K) 10 000. Une image terminée peut être retouchée, combinée avec d'autres ou transformée en vidéo."
       },
       {
         "q": "Comment créer une vidéo ?",
-        "a": "Section Vidéo. Les clips sont créés par Gemini Omni, directement avec le son et une voix synchronisée.\n\n• Décris la scène dans le champ de texte. Si quelqu'un parle dans le clip, écris sa réplique au même endroit : Gemini Omni la prononcera lui-même, avec le mouvement des lèvres.\n• Tu veux une vidéo avec une personne précise ? Ajoute jusqu'à 3 photos d'elle sous différents angles (tu peux les choisir parmi tes propres images). Sans photo, le clip est créé uniquement à partir de la description.\n• Format — vertical 9:16 pour les réseaux sociaux ou horizontal 16:9, résolution 1080p ou 720p, durée de 8 à 60 secondes.\n• « Doubler avec ma voix » — le clip parlera avec ta propre voix (il te faudra un échantillon de voix).\n\nLe coût en jetons s'affiche sur le bouton « Créer » — il dépend de la durée et du format. Les vidéos prêtes apparaissent dans l'onglet « Mes vidéos » — tu peux les télécharger, les partager ou les recréer avec les mêmes réglages."
+        "a": "« Studio » → « Vidéo ». Les clips sont créés par Gemini Omni, directement avec le son et une voix synchronisée.\n\n• Décris la scène dans le champ de texte. Si quelqu'un parle dans le clip, écris sa réplique au même endroit : Gemini Omni la prononcera lui-même, avec le mouvement des lèvres.\n• Tu veux une vidéo avec une personne précise ? Ajoute jusqu'à 3 photos d'elle sous différents angles (tu peux les choisir parmi tes propres images). Sans photo, le clip est créé uniquement à partir de la description.\n• Format — vertical 9:16 pour les réseaux sociaux ou horizontal 16:9, résolution 1080p ou 720p, durée de 8 à 60 secondes.\n• « Doubler avec ma voix » — le clip parlera avec ta propre voix (il te faudra un échantillon de voix).\n\nLe coût en jetons s'affiche sur le bouton « Créer » — il dépend de la durée et du format. Les vidéos prêtes apparaissent dans l'onglet « Mes vidéos » — tu peux les télécharger, les partager ou les recréer avec les mêmes réglages."
       },
       {
         "q": "Comment recharger mes jetons ?",
@@ -1176,7 +1188,7 @@
       },
       {
         "q": "Qu'est-ce que « Studio » ?",
-        "a": "« Studio » a trois onglets :\n\n• « Assistants » : tes propres assistants, avec leur rôle et leurs instructions.\n• « Bots Telegram » : un bot avec assistant pour ton groupe Telegram ; il faudra lier ton Telegram dans ton profil.\n• « Produits » : ton site ou ton bot Telegram. Le domaine, le serveur et les mises à jour sont gérés par Linkeon, et tu demandes les modifications avec tes propres mots. Les deux premiers produits ont le premier mois gratuit (les produits supprimés comptent aussi), ensuite la location se paie en jetons ; jusqu'à deux produits par compte à la fois."
+        "a": "« Studio » a cinq onglets :\n\n• « Images » : images et bannières à partir d'une description ; tu peux retoucher, combiner ou transformer en vidéo celles qui sont prêtes.\n• « Vidéo » : clips avec le son à partir d'une description ou de photos d'une personne.\n• « Assistants » : tes propres assistants, avec leur rôle et leurs instructions.\n• « Bots Telegram » : un bot avec assistant pour ton groupe Telegram ; il faudra lier ton Telegram dans ton profil.\n• « Produits » : ton site ou ton bot Telegram. Le domaine, le serveur et les mises à jour sont gérés par Linkeon, et tu demandes les modifications avec tes propres mots. Les deux premiers produits ont le premier mois gratuit (les produits supprimés comptent aussi), ensuite la location se paie en jetons ; jusqu'à deux produits par compte à la fois."
       },
       {
         "q": "Comment connecter un calendrier et les notifications ?",
@@ -1184,7 +1196,7 @@
       },
       {
         "q": "Comment repartir de zéro dans une conversation ?",
-        "a": "Active « Page blanche » dans l'en-tête du chat : l'assistant ne verra plus l'historique ni les tâches précédentes, et ton profil continuera de s'enrichir. Désactive-le, et la conversation reprend avec le contexte précédent."
+        "a": "Clique sur « Page blanche » dans l'en-tête du chat (sur téléphone, dans le menu « ⋯ ») et confirme. À partir de là, l'assistant ne tient plus compte des messages précédents : il voit ton profil et la nouvelle conversation. La conversation reste affichée, et une ligne indique où commence la mémoire de l'assistant. Le contexte précédent ne peut pas être rétabli : tu peux seulement repartir d'un nouveau point."
       },
       {
         "q": "Y a-t-il une application mobile ?",
@@ -1556,6 +1568,8 @@
     "nav": "Studio",
     "title": "Studio",
     "tabs": {
+      "images": "Images",
+      "video": "Vidéo",
       "agents": "Assistants",
       "bots": "Bots Telegram",
       "products": "Produits"
@@ -1824,7 +1838,9 @@
     },
     "studio": {
       "agents_subtitle": "Assistants IA personnels — disponibles dans /chat",
-      "bots_subtitle": "Bots Telegram pour vos groupes"
+      "bots_subtitle": "Bots Telegram pour vos groupes",
+      "images_subtitle": "Images et bannières à partir d'une description",
+      "video_subtitle": "Clips avec le son, à partir d'une description ou d'une photo"
     },
     "talerid_login_failed": "Échec de la connexion via Taler ID. Réessayez",
     "talerid_login_expired": "Le lien de connexion a expiré — reconnectez-vous",

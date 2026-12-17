@@ -30,8 +30,8 @@ describe('«Помощь»: структура', () => {
 
   it('ссылки ведут на живые разделы, а не на редиректы', () => {
     const routes = HELP_GUIDE_LINKS.map((g) => g.route);
-    for (const dead of ['/compatibility', '/chats', '/chat?view=video']) expect(routes).not.toContain(dead);
-    for (const live of ['/search?tab=compatibility', '/search?tab=requests', '/search?tab=chats', '/image-gen', '/video', '/studio']) {
+    for (const dead of ['/compatibility', '/chats', '/chat?view=video', '/image-gen', '/video']) expect(routes).not.toContain(dead);
+    for (const live of ['/search?tab=compatibility', '/search?tab=requests', '/search?tab=chats', '/studio?tab=images', '/studio?tab=video', '/studio']) {
       expect(routes).toContain(live);
     }
   });
@@ -53,5 +53,14 @@ describe('«Помощь»: содержание', () => {
     for (const label of [j.studio.nav, j.chat.voice_call.start, j.chat.fresh_mode_label, j.settings.calendar.title, j.chat.listen]) {
       expect(text, label).toContain(label);
     }
+  });
+
+  // Генераторы переехали вкладками в Студию (16.12.2026): «Помощь» ведёт туда,
+  // а не в пункт меню, которого больше нет.
+  it.each(Object.keys(LOCALES))('%s: генераторы — вкладки Студии, а не разделы меню', (lang) => {
+    const j = LOCALES[lang];
+    const text = helpText(j);
+    for (const label of [j.studio.tabs.images, j.studio.tabs.video]) expect(text, label).toContain(label);
+    expect(text).not.toContain(j.nav.image_gen);
   });
 });

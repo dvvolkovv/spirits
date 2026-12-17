@@ -288,9 +288,11 @@
     "file_upload_error_detail": "Error al subir el archivo: {{status}} {{statusText}}",
     "file_uploaded_message": "Archivo subido: {{name}}",
     "my_custom_assistants": "Mis",
-    "fresh_mode_on_title": "Hoja en blanco activada: el asistente no ve el historial ni las tareas anteriores (el perfil sigue actualizándose). Toca para volver a la conversación normal.",
-    "fresh_mode_off_title": "Hoja en blanco: empieza una conversación sin historial ni tareas anteriores. El perfil sigue actualizándose.",
+    "fresh_mode_off_title": "Hoja en blanco: el asistente deja de tener en cuenta los mensajes anteriores. El chat se conserva y el asistente sigue viendo tu perfil.",
     "fresh_mode_label": "Hoja en blanco",
+    "fresh_confirm": "¿Empezar con una hoja en blanco? El asistente dejará de tener en cuenta los mensajes de arriba. El chat se conserva.",
+    "fresh_divider": "Hoja en blanco — el asistente no ve los mensajes de arriba",
+    "fresh_failed": "No se pudo empezar con una hoja en blanco. Inténtalo de nuevo.",
     "copy_message": "Copiar respuesta",
     "listen": "Escuchar",
     "listen_loading": "Generando audio…",
@@ -305,6 +307,9 @@
     "listen_tap_again": "El audio está listo: pulsa «Escuchar» otra vez",
     "copied": "Copiado",
     "copy": "Copiar",
+    "redraw": "Redibujar",
+    "redraw_title": "Pedir al asistente que redibuje la imagen y corrija las deformaciones",
+    "redraw_request": "Redibuja la última imagen: corrige las deformaciones (brazos, piernas o dedos de más o de menos, caras extrañas).",
     "my_assistants_label": "Mis",
     "assistant_role_accountant": "Contable",
     "assistant_role_lawyer": "Abogado",
@@ -449,6 +454,7 @@
       "delete_confirm": "¿Eliminar este plan de acción? Esta acción no se puede deshacer.",
       "unsaved_confirm": "¿Cerrar sin guardar los cambios?",
       "error": "No se pudo cargar o guardar el plan. Inténtalo de nuevo.",
+      "not_enough": "La conversación aún es demasiado corta para crear un plan: hace falta al menos una pregunta tuya y la respuesta del asistente. Después de «Hoja en blanco», el plan se basa solo en la nueva conversación.",
       "retry": "Reintentar",
       "disclaimer": "Este plan es una sugerencia del asistente, no una recomendación definitiva. Verifica los pasos legales, médicos y financieros importantes."
     },
@@ -465,7 +471,7 @@
       "tab_media": "Multimedia",
       "tab_files": "Archivos",
       "empty_media": "Aquí aparecerán las imágenes y los vídeos de esta conversación",
-      "empty_files": "Aquí aparecerán los archivos que cree el asistente",
+      "empty_files": "Aquí aparecerán los archivos que cree el asistente y los que subas",
       "load_error": "No se pudo cargar",
       "retry": "Reintentar",
       "download": "Descargar",
@@ -476,7 +482,13 @@
       "unsaved": "No guardados: {{n}}",
       "unsaved_hint": "El archivo estaba en un servidor temporal y se eliminó",
       "video": "Vídeo",
-      "image": "Imagen"
+      "image": "Imagen",
+      "uploaded_by_you": "Subido por ti",
+      "from_telegram": "Desde Telegram",
+      "delete": "Eliminar",
+      "delete_confirm": "¿Eliminar «{{name}}»? Los asistentes ya no podrán abrirlo.",
+      "delete_failed": "No se pudo eliminar el archivo. Inténtalo de nuevo.",
+      "note_label": "Comentario del asistente"
     }
   },
   "profile": {
@@ -1090,15 +1102,15 @@
       },
       {
         "title": "Generación de imágenes",
-        "desc": "La sección «Generador de imágenes» o directamente en el chat: «dibuja…». Las imágenes se pueden editar, combinar o convertir en vídeo."
+        "desc": "«Estudio» → «Imágenes» o directamente en el chat: «dibuja…». Las imágenes se pueden editar, combinar o convertir en vídeo."
       },
       {
         "title": "Generación de vídeo",
-        "desc": "Sección Vídeo. Clips de Gemini Omni con sonido: a partir de una descripción o de fotos de una persona, en vertical u horizontal, de 8 a 60 segundos."
+        "desc": "«Estudio» → «Vídeo». Clips de Gemini Omni con sonido: a partir de una descripción o de fotos de una persona, en vertical u horizontal, de 8 a 60 segundos."
       },
       {
         "title": "Estudio",
-        "desc": "Tus propios asistentes, bots de Telegram para tus grupos y productos: un sitio web o bot que Linkeon aloja y mejora según lo que pidas."
+        "desc": "Generadores de imágenes y vídeo, tus propios asistentes, bots de Telegram para tus grupos y productos: un sitio web o bot que Linkeon aloja y mejora según lo que pidas."
       },
       {
         "title": "Perfil y ajustes",
@@ -1152,11 +1164,11 @@
       },
       {
         "q": "¿Cómo genero imágenes?",
-        "a": "Dos formas:\n\n• En el chat: pide al asistente «dibuja…» o «crea una imagen…».\n• En la sección «Generador de imágenes»: escribe una descripción y lanza la generación.\n\nLa calidad normal cuesta 5000 tokens; la HD (4K), 10 000. Una imagen terminada se puede editar, combinar con otras o convertir en vídeo."
+        "a": "Dos formas:\n\n• En el chat: pide al asistente «dibuja…» o «crea una imagen…».\n• En «Estudio» → «Imágenes»: escribe una descripción y lanza la generación.\n\nLa calidad normal cuesta 5000 tokens; la HD (4K), 10 000. Una imagen terminada se puede editar, combinar con otras o convertir en vídeo."
       },
       {
         "q": "¿Cómo creo un vídeo?",
-        "a": "Sección Vídeo. Los clips los crea Gemini Omni, ya con sonido y voz sincronizada.\n\n• Describe la escena en el campo de texto. Si alguien habla en el clip, escribe su frase ahí mismo: Gemini Omni la pronunciará por sí solo, con el movimiento de labios.\n• ¿Quieres un vídeo con una persona concreta? Añade hasta 3 fotos suyas desde distintos ángulos (puedes elegirlas entre tus propias imágenes). Sin fotos, el clip se crea solo a partir de la descripción.\n• Formato — vertical 9:16 para redes sociales u horizontal 16:9, resolución 1080p o 720p, duración de 8 a 60 segundos.\n• «Narrar con mi voz» — el clip hablará con tu propia voz (necesitarás una muestra de voz).\n\nEl coste en tokens se muestra en el botón «Crear» y depende de la duración y el formato. Los vídeos listos aparecen en la pestaña «Mis vídeos» — puedes descargarlos, compartirlos o volver a crearlos con los mismos ajustes."
+        "a": "«Estudio» → «Vídeo». Los clips los crea Gemini Omni, ya con sonido y voz sincronizada.\n\n• Describe la escena en el campo de texto. Si alguien habla en el clip, escribe su frase ahí mismo: Gemini Omni la pronunciará por sí solo, con el movimiento de labios.\n• ¿Quieres un vídeo con una persona concreta? Añade hasta 3 fotos suyas desde distintos ángulos (puedes elegirlas entre tus propias imágenes). Sin fotos, el clip se crea solo a partir de la descripción.\n• Formato — vertical 9:16 para redes sociales u horizontal 16:9, resolución 1080p o 720p, duración de 8 a 60 segundos.\n• «Narrar con mi voz» — el clip hablará con tu propia voz (necesitarás una muestra de voz).\n\nEl coste en tokens se muestra en el botón «Crear» y depende de la duración y el formato. Los vídeos listos aparecen en la pestaña «Mis vídeos» — puedes descargarlos, compartirlos o volver a crearlos con los mismos ajustes."
       },
       {
         "q": "¿Cómo recargo tokens?",
@@ -1176,7 +1188,7 @@
       },
       {
         "q": "¿Qué es «Estudio»?",
-        "a": "«Estudio» tiene tres pestañas:\n\n• «Asistentes»: tus propios asistentes, con su papel y sus instrucciones.\n• «Bots de Telegram»: un bot con asistente para tu grupo de Telegram; tendrás que vincular tu Telegram en el perfil.\n• «Productos»: tu sitio web o bot de Telegram. El dominio, el servidor y las actualizaciones corren a cargo de Linkeon, y los cambios los pides con tus palabras. A los dos primeros productos, el primer mes es gratis (los eliminados también cuentan); después, el alquiler se paga en tokens. Hasta dos productos por cuenta a la vez."
+        "a": "«Estudio» tiene cinco pestañas:\n\n• «Imágenes»: imágenes y banners a partir de una descripción; las terminadas se pueden editar, combinar o convertir en vídeo.\n• «Vídeo»: clips con sonido a partir de una descripción o de fotos de una persona.\n• «Asistentes»: tus propios asistentes, con su papel y sus instrucciones.\n• «Bots de Telegram»: un bot con asistente para tu grupo de Telegram; tendrás que vincular tu Telegram en el perfil.\n• «Productos»: tu sitio web o bot de Telegram. El dominio, el servidor y las actualizaciones corren a cargo de Linkeon, y los cambios los pides con tus palabras. A los dos primeros productos, el primer mes es gratis (los eliminados también cuentan); después, el alquiler se paga en tokens. Hasta dos productos por cuenta a la vez."
       },
       {
         "q": "¿Cómo conecto un calendario y las notificaciones?",
@@ -1184,7 +1196,7 @@
       },
       {
         "q": "¿Cómo empiezo una conversación desde cero?",
-        "a": "Activa «Hoja en blanco» en la cabecera del chat: el asistente no verá el historial ni las tareas anteriores, y tu perfil seguirá completándose. Desactívalo y la conversación continuará con el contexto anterior."
+        "a": "Pulsa «Hoja en blanco» en la cabecera del chat (en el móvil, en el menú «⋯») y confirma. Desde ese punto el asistente deja de tener en cuenta los mensajes anteriores: ve tu perfil y la nueva conversación. El chat se conserva y una línea marca dónde empieza la memoria del asistente. El contexto anterior no se puede recuperar; solo puedes volver a empezar desde un nuevo punto."
       },
       {
         "q": "¿Hay aplicación móvil?",
@@ -1556,6 +1568,8 @@
     "nav": "Estudio",
     "title": "Estudio",
     "tabs": {
+      "images": "Imágenes",
+      "video": "Vídeo",
       "agents": "Asistentes",
       "bots": "Bots de Telegram",
       "products": "Productos"
@@ -1824,7 +1838,9 @@
     },
     "studio": {
       "agents_subtitle": "Asistentes de IA personales: disponibles en /chat",
-      "bots_subtitle": "Bots de Telegram para tus grupos"
+      "bots_subtitle": "Bots de Telegram para tus grupos",
+      "images_subtitle": "Imágenes y banners a partir de una descripción",
+      "video_subtitle": "Clips con sonido: a partir de una descripción o de una foto"
     },
     "talerid_login_failed": "No se pudo iniciar sesión con Taler ID. Inténtalo de nuevo",
     "talerid_login_expired": "El enlace de acceso ha caducado: inicia sesión de nuevo",
