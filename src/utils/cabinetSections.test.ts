@@ -26,6 +26,7 @@ import {
  */
 // <<< АДРЕСА РАЗДЕЛОВ — общая таблица бэка и фронта, менять в обоих репозиториях
 const SECTION_TABLE = [
+  '/ads',
   '/chat',
   '/help',
   '/image-gen',
@@ -50,6 +51,12 @@ const SECTION_TABLE = [
 // >>> АДРЕСА РАЗДЕЛОВ
 
 describe('таблица адресов разделов', () => {
+  it('/ads открывает раздел «Реклама»: ссылка из ответа ассистента остаётся в кабинете', () => {
+    expect(SECTION_LINKS).toContain('/ads');
+    expect(cabinetPath('https://my.linkeon.io/ads', 'my.linkeon.io')).toBe('/ads');
+    expect(chatLinkPath('https://my.linkeon.io/ads', 'my.linkeon.io')).toBe('/ads');
+  });
+
   it('кабинет открывает ровно общую таблицу', () => {
     expect([...SECTION_LINKS].sort()).toEqual(SECTION_TABLE);
   });
