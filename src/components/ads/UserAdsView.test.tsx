@@ -200,3 +200,59 @@ describe('раздел внутри Студии', () => {
     expect(c.querySelector('h1')?.textContent).toContain(tRu('ads.title'));
   });
 });
+
+// Кампании в разделе: список приходит отдельным запросом, а отключение при
+// идущей кампании — не ошибка, а развилка «остановить и отключить» (§5 спеки).
+describe('кампании в разделе', () => {
+  const draftRow = {
+    id: 'd1', state: 'awaiting', objective: 'site', title: 'Весенняя акция',
+    targetUrl: 'https://example.ru/', amountRub: 3000, dateStart: '2026-12-20', dateEnd: '2026-12-27',
+    geoRegions: [188], ageFrom: 25, ageTo: 45, sex: 'any', headline: 'Косметолог рядом',
+    body: 'Первая консультация', cta: 'learnMore', creatives: [], version: 2,
+    confirmedAmountRub: null, confirmedAt: null, lastReason: null, updatedAt: null, missing: [],
+  };
+  const route = (url: string) => {
+    if (url.includes('/vk-ads/account')) return ok(connected);
+    if (url.includes('/vk-ads/dashboard')) return ok(dashboard);
+    if (url.includes('/vk-ads/drafts')) return ok({ drafts: [draftRow] });
+    return ok({});
+  };
+
+  it('кампания показана с суммой и кнопкой «Запустить»', async () => {
+    api.get.mockImplementation(async (url: string) => route(url));
+    const c = render();
+    await settle();
+
+    const text = visibleText(c);
+    expect(text).toContain(tRu('ads.campaigns_title'));
+    expect(text).toContain('Весенняя акция');
+    expect(text).toContain('3 000');
+    expect(byButton(c, new RegExp(tRu('ads.launch_button')))).not.toBeNull();
+  });
+
+  it('«Запустить» шлёт версию и сумму на ручку запуска', async () => {
+    api.get.mockImplementation(async (url: string) => route(url));
+    api.post.mockResolvedValue(ok({ state: 'running' }));
+    const c = render();
+    await settle();
+
+    await clickAsync(byButton(c, new RegExp(tRu('ads.launch_button')))!);
+
+    expect(api.post).toHaveBeenCalledWith('/webhook/vk-ads/drafts/d1/launch', { version: 2, amountRub: 3000 });
+  });
+
+  it('отключение при идущей кампании предлагает остановить и отключить', async () => {
+    api.get.mockImplementation(async (url: string) => route(url));
+    api.delete.mockResolvedValueOnce(fail({ error: 'campaigns_running', count: 1 }));
+    const c = render();
+    await settle();
+
+    await clickAsync(byButton(c, new RegExp(tRu('ads.disconnect_button')))!);
+
+    expect(visibleText(c)).toContain(tRu('ads.disconnect_stop_first'));
+    const again = byButton(c, new RegExp(tRu('ads.disconnect_stop_and_go')))!;
+    api.delete.mockResolvedValueOnce(ok({}));
+    await clickAsync(again);
+    expect(api.delete).toHaveBeenLastCalledWith('/webhook/vk-ads/account?stopRunning=1');
+  });
+});

@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Megaphone, Loader2, AlertCircle, ExternalLink } from 'lucide-react';
 import { apiClient } from '../../services/apiClient';
+import AdDraftCard, { type AdDraftView } from './AdDraftCard';
 
 /** Где в кабинете VK создаётся и удаляется приложение с доступом к API. */
 export const VK_API_ACCESS_URL = 'https://ads.vk.com/hq/settings/access';
@@ -70,6 +71,9 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
   const [clientSecret, setClientSecret] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<AdDraftView[]>([]);
+  // Отключение упёрлось в идущую кампанию: показываем вопрос, а не ошибку.
+  const [needStopFirst, setNeedStopFirst] = useState(false);
 
   const num = (n: number) => n.toLocaleString(lang);
   const money = (n: number) =>
@@ -96,9 +100,18 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
         const valid = parsed && Array.isArray(parsed.campaigns) && Array.isArray(parsed.unassignedBanners) && parsed.totals;
         setDash(valid ? parsed : null);
         setDashFailed(!valid);
+        // Кампании — отдельным запросом: их сбой не должен гасить цифры и наоборот.
+        try {
+          const dr = await apiClient.get('/webhook/vk-ads/drafts');
+          const body = dr.ok ? await dr.json() : null;
+          setDrafts(Array.isArray(body?.drafts) ? body.drafts : []);
+        } catch {
+          setDrafts([]);
+        }
       } else {
         setDash(null);
         setDashFailed(false);
+        setDrafts([]);
       }
     } catch {
       setLoadFailed(true);
@@ -142,13 +155,23 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
     }
   };
 
-  const disconnect = async () => {
+  const disconnect = async (stopRunning = false) => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      const r = await apiClient.delete('/webhook/vk-ads/account');
-      if (!r.ok) throw new Error('disconnect');
+      const r = await apiClient.delete(`/webhook/vk-ads/account${stopRunning ? '?stopRunning=1' : ''}`);
+      if (!r.ok) {
+        // Идущая кампания — не сбой, а развилка: предлагаем остановить и отключить.
+        const body = await r.json().catch(() => ({}));
+        const code = body?.error ?? body?.message?.error;
+        if (code === 'campaigns_running') {
+          setNeedStopFirst(true);
+          return;
+        }
+        throw new Error('disconnect');
+      }
+      setNeedStopFirst(false);
       setLoading(true);
       await load();
     } catch {
@@ -156,6 +179,26 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Запуск кампании. Версия и сумма — те, что нарисованы в карточке. */
+  const launchDraft = async (id: string, version: number, amountRub: number) => {
+    const r = await apiClient.post(`/webhook/vk-ads/drafts/${id}/launch`, { version, amountRub });
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({}));
+      const code = r.status === 409 ? 'draft_changed' : (body?.error ?? body?.message?.error ?? 'unknown');
+      throw { code };
+    }
+    await load();
+  };
+
+  const stopDraft = async (id: string) => {
+    const r = await apiClient.post(`/webhook/vk-ads/drafts/${id}/stop`, {});
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({}));
+      throw { code: body?.error ?? body?.message?.error ?? 'unknown' };
+    }
+    await load();
   };
 
   const header = (
@@ -269,12 +312,25 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
             {errorBox}
             <button
               type="button"
-              onClick={disconnect}
+              onClick={() => disconnect(false)}
               disabled={busy}
               className="border border-red-300 text-red-700 rounded-lg px-4 py-2 text-sm disabled:opacity-50"
             >
               {t('ads.disconnect_button')}
             </button>
+            {needStopFirst && (
+              <div role="alert" className="text-sm text-amber-800 bg-amber-50 rounded-lg p-3 mt-3">
+                <p className="mb-2">{t('ads.disconnect_stop_first')}</p>
+                <button
+                  type="button"
+                  onClick={() => disconnect(true)}
+                  disabled={busy}
+                  className="border border-amber-400 text-amber-900 rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
+                >
+                  {t('ads.disconnect_stop_and_go')}
+                </button>
+              </div>
+            )}
             {/* Обязательный текст: без него человек считает, что отозвал доступ, а он не отозван. */}
             <p className="text-xs text-gray-600 mt-2">
               {t('ads.disconnect_note')}{' '}
@@ -288,6 +344,22 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
               </a>
             </p>
           </div>
+        </div>
+
+        <div className="mb-4">
+          <h2 className="font-semibold text-gray-900 mb-2">{t('ads.campaigns_title')}</h2>
+          {drafts.length === 0 ? (
+            <p className="text-sm text-gray-600">{t('ads.no_campaigns')}</p>
+          ) : (
+            drafts.map((d) => (
+              <AdDraftCard
+                key={d.id}
+                draft={d}
+                onLaunch={(version, amountRub) => launchDraft(d.id, version, amountRub)}
+                onStop={() => stopDraft(d.id)}
+              />
+            ))
+          )}
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6">
