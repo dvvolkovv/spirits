@@ -2258,8 +2258,8 @@
     "field_secret": "Secret (client_secret)",
     "secret_hint": "Le secret est envoyé uniquement à VK pour vérification et stocké chez nous de façon chiffrée. Il n’est pas enregistré dans votre navigateur.",
     "fill_both": "Remplissez les deux champs.",
-    "err_bad_key": "VK a refusé la clé du compte. Reconnectez le compte.",
-    "err_no_rights": "La clé n'a pas le droit de créer des campagnes. Vérifiez les droits de l'application dans votre compte VK.",
+    "err_bad_key": "VK n’a pas accepté cette clé. Vérifiez que vous avez copié les deux valeurs en entier et depuis la même application.",
+    "err_no_rights": "La clé a été acceptée mais n’a pas accès aux statistiques du compte. Vérifiez les droits de l’application dans votre compte VK.",
     "err_unavailable": "VK ne répond pas pour le moment. Réessayez dans quelques minutes.",
     "err_generic": "Un problème est survenu. Veuillez réessayer.",
     "cabinet": "Compte",
@@ -2275,7 +2275,7 @@
     "updated_at": "Chiffres mis à jour : {{when}}",
     "no_data": "Pas encore de chiffres : la première importation prend jusqu’à une heure après la connexion.",
     "stats_error": "Impossible de charger les chiffres. Cela ne signifie pas qu’il n’y en a pas : actualisez la page ou réessayez plus tard.",
-    "no_campaigns": "Aucune campagne pour l'instant. Demandez à Alexandra ou Kira de préparer une annonce — le brouillon apparaîtra ici.",
+    "no_campaigns": "Il n’y a pas encore de campagnes dans le compte.",
     "total": "Total",
     "shows": "Affichages",
     "clicks": "Clics",
@@ -2326,6 +2326,9 @@
     "err_campaigns_running": "Une annonce est en cours. Il faut l'arrêter avant de déconnecter le compte.",
     "err_launch_generic": "Cela n'a pas marché. Réessayez dans quelques minutes.",
     "disconnect_stop_first": "Une annonce est en cours. L'arrêter et déconnecter le compte ?",
-    "disconnect_stop_and_go": "Arrêter et déconnecter"
+    "disconnect_stop_and_go": "Arrêter et déconnecter",
+    "launch_err_bad_key": "VK a refusé la clé du compte. Reconnectez le compte.",
+    "launch_err_no_rights": "La clé n'a pas le droit de créer des campagnes. Vérifiez les droits de l'application dans votre compte VK.",
+    "no_campaigns_yet": "Aucune campagne pour l'instant. Demandez à Alexandra ou Kira de préparer une annonce — le brouillon apparaîtra ici."
   }
 }

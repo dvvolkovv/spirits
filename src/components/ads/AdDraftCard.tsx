@@ -62,8 +62,8 @@ const ERROR_KEYS: Record<string, string> = {
   bad_creative: 'ads.err_bad_creative',
   bad_draft: 'ads.err_bad_draft',
   rate_limited: 'ads.err_rate_limited',
-  bad_key: 'ads.err_bad_key',
-  no_rights: 'ads.err_no_rights',
+  bad_key: 'ads.launch_err_bad_key',
+  no_rights: 'ads.launch_err_no_rights',
   campaigns_running: 'ads.err_campaigns_running',
 };
 

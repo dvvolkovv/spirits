@@ -2240,8 +2240,8 @@
     "field_secret": "密钥（client_secret）",
     "secret_hint": "密钥仅发送给 VK 用于验证，并在我们这里加密存储。它不会保存在您的浏览器中。",
     "fill_both": "请填写两个字段。",
-    "err_bad_key": "VK 没有接受账户密钥。请重新连接账户。",
-    "err_no_rights": "该密钥没有创建广告的权限。请在 VK 账户中检查应用权限。",
+    "err_bad_key": "VK 不接受此密钥。请检查您是否完整复制了两个值，且来自同一个应用。",
+    "err_no_rights": "密钥已被接受，但无权访问账户统计。请在您的 VK 账户中检查应用的权限。",
     "err_unavailable": "VK 目前没有响应。请几分钟后再试。",
     "err_generic": "出了点问题，请重试。",
     "cabinet": "账户",
@@ -2257,7 +2257,7 @@
     "updated_at": "数据更新于：{{when}}",
     "no_data": "暂无数据——连接后首次导入最多需要一小时。",
     "stats_error": "无法加载数据。这并不表示没有数据：请刷新页面或稍后再试。",
-    "no_campaigns": "还没有广告。请让亚历山德拉或基拉准备一条广告，草稿会出现在这里。",
+    "no_campaigns": "账户中还没有广告系列。",
     "total": "合计",
     "shows": "展示",
     "clicks": "点击",
@@ -2308,6 +2308,9 @@
     "err_campaigns_running": "现在有广告在投放。要先停止，才能断开账户。",
     "err_launch_generic": "没有成功。请过几分钟再试。",
     "disconnect_stop_first": "现在有广告在投放。停止并断开账户吗？",
-    "disconnect_stop_and_go": "停止并断开"
+    "disconnect_stop_and_go": "停止并断开",
+    "launch_err_bad_key": "VK 没有接受账户密钥。请重新连接账户。",
+    "launch_err_no_rights": "该密钥没有创建广告的权限。请在 VK 账户中检查应用权限。",
+    "no_campaigns_yet": "还没有广告。请让亚历山德拉或基拉准备一条广告，草稿会出现在这里。"
   }
 }

@@ -2648,8 +2648,8 @@
     "field_secret": "Segredo (client_secret)",
     "secret_hint": "O segredo é enviado apenas ao VK para verificação e fica guardado por nós de forma cifrada. Não é guardado no seu navegador.",
     "fill_both": "Preencha os dois campos.",
-    "err_bad_key": "O VK recusou a chave da conta. Ligue a conta de novo.",
-    "err_no_rights": "A chave não pode criar campanhas. Verifique as permissões da aplicação na sua conta VK.",
+    "err_bad_key": "O VK não aceitou esta chave. Verifique se copiou os dois valores por completo e da mesma aplicação.",
+    "err_no_rights": "A chave foi aceita, mas não tem acesso às estatísticas da conta. Verifique as permissões da aplicação na sua conta do VK.",
     "err_unavailable": "O VK não está a responder neste momento. Tente novamente em alguns minutos.",
     "err_generic": "Algo correu mal. Tente novamente.",
     "cabinet": "Conta",
@@ -2665,7 +2665,7 @@
     "updated_at": "Números atualizados: {{when}}",
     "no_data": "Ainda não há números: a primeira importação leva até uma hora após a ligação.",
     "stats_error": "Não foi possível carregar os números. Isso não significa que não existam: atualize a página ou tente mais tarde.",
-    "no_campaigns": "Ainda não há campanhas. Peça à Alexandra ou à Kira para montar um anúncio — o rascunho aparece aqui.",
+    "no_campaigns": "Ainda não há campanhas na conta.",
     "total": "Total",
     "shows": "Visualizações",
     "clicks": "Cliques",
@@ -2716,6 +2716,9 @@
     "err_campaigns_running": "Há um anúncio a decorrer. Tem de ser parado antes de desligarmos a conta.",
     "err_launch_generic": "Não resultou. Tente de novo daqui a alguns minutos.",
     "disconnect_stop_first": "Há um anúncio a decorrer. Parar e desligar a conta?",
-    "disconnect_stop_and_go": "Parar e desligar"
+    "disconnect_stop_and_go": "Parar e desligar",
+    "launch_err_bad_key": "O VK recusou a chave da conta. Ligue a conta de novo.",
+    "launch_err_no_rights": "A chave não pode criar campanhas. Verifique as permissões da aplicação na sua conta VK.",
+    "no_campaigns_yet": "Ainda não há campanhas. Peça à Alexandra ou à Kira para montar um anúncio — o rascunho aparece aqui."
   }
 }

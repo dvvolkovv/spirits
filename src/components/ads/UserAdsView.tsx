@@ -349,7 +349,7 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
         <div className="mb-4">
           <h2 className="font-semibold text-gray-900 mb-2">{t('ads.campaigns_title')}</h2>
           {drafts.length === 0 ? (
-            <p className="text-sm text-gray-600">{t('ads.no_campaigns')}</p>
+            <p className="text-sm text-gray-600">{t('ads.no_campaigns_yet')}</p>
           ) : (
             drafts.map((d) => (
               <AdDraftCard
@@ -384,7 +384,7 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
                 </thead>
                 <tbody>
                   {dash.campaigns.length === 0 && dash.unassignedBanners.length === 0 && (
-                    <tr><td colSpan={6} className="py-2 text-gray-600">{t('ads.no_campaigns')}</td></tr>
+                    <tr><td colSpan={6} className="py-2 text-gray-600">{t('ads.no_campaigns_yet')}</td></tr>
                   )}
                   {dash.campaigns.map((c) => (
                     <tr key={c.planId} className="border-t border-gray-100">

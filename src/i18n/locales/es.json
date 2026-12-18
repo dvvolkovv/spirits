@@ -2258,8 +2258,8 @@
     "field_secret": "Secreto (client_secret)",
     "secret_hint": "El secreto se envía solo a VK para comprobarlo y lo guardamos cifrado. No se guarda en tu navegador.",
     "fill_both": "Rellena los dos campos.",
-    "err_bad_key": "VK rechazó la clave de la cuenta. Conecte la cuenta de nuevo.",
-    "err_no_rights": "La clave no puede crear campañas. Revise los permisos de la aplicación en su cuenta de VK.",
+    "err_bad_key": "VK no aceptó esta clave. Comprueba que copiaste los dos valores completos y de la misma aplicación.",
+    "err_no_rights": "La clave se aceptó, pero no tiene acceso a las estadísticas de la cuenta. Revisa los permisos de la aplicación en tu cuenta de VK.",
     "err_unavailable": "VK no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
     "err_generic": "Algo ha salido mal. Inténtalo de nuevo.",
     "cabinet": "Cuenta",
@@ -2275,7 +2275,7 @@
     "updated_at": "Cifras actualizadas: {{when}}",
     "no_data": "Aún no hay cifras: la primera descarga tarda hasta una hora tras conectar.",
     "stats_error": "No se pudieron cargar las cifras. Esto no significa que no haya datos: actualiza la página o inténtalo más tarde.",
-    "no_campaigns": "Aún no hay campañas. Pida a Alexandra o Kira que preparen un anuncio: el borrador aparecerá aquí.",
+    "no_campaigns": "Todavía no hay campañas en la cuenta.",
     "total": "Total",
     "shows": "Impresiones",
     "clicks": "Clics",
@@ -2326,6 +2326,9 @@
     "err_campaigns_running": "Hay un anuncio en marcha. Hay que detenerlo antes de desconectar la cuenta.",
     "err_launch_generic": "No salió. Inténtelo de nuevo en unos minutos.",
     "disconnect_stop_first": "¿Hay un anuncio en marcha. Detenerlo y desconectar la cuenta?",
-    "disconnect_stop_and_go": "Detener y desconectar"
+    "disconnect_stop_and_go": "Detener y desconectar",
+    "launch_err_bad_key": "VK rechazó la clave de la cuenta. Conecte la cuenta de nuevo.",
+    "launch_err_no_rights": "La clave no puede crear campañas. Revise los permisos de la aplicación en su cuenta de VK.",
+    "no_campaigns_yet": "Aún no hay campañas. Pida a Alexandra o Kira que preparen un anuncio: el borrador aparecerá aquí."
   }
 }

@@ -2679,8 +2679,8 @@
     "field_secret": "Secret (client_secret)",
     "secret_hint": "The secret is sent only to VK for checking and is stored by us encrypted. It is not saved in your browser.",
     "fill_both": "Fill in both fields.",
-    "err_bad_key": "VK rejected the account key. Connect the account again.",
-    "err_no_rights": "The key has no right to create campaigns. Check the app permissions in your VK account.",
+    "err_bad_key": "VK did not accept this key. Check that you copied both values in full and from the same application.",
+    "err_no_rights": "The key was accepted but has no access to account statistics. Check the application permissions in your VK account.",
     "err_unavailable": "VK is not responding right now. Try again in a few minutes.",
     "err_generic": "Something went wrong. Please try again.",
     "cabinet": "Account",
@@ -2696,7 +2696,7 @@
     "updated_at": "Numbers updated: {{when}}",
     "no_data": "No numbers yet — the first import takes up to an hour after connecting.",
     "stats_error": "Could not load the numbers. That does not mean there are none: refresh the page or try again later.",
-    "no_campaigns": "No campaigns yet. Ask Alexandra or Kira to put an ad together — the draft will appear here.",
+    "no_campaigns": "There are no campaigns in the account yet.",
     "total": "Total",
     "shows": "Shown",
     "clicks": "Clicks",
@@ -2747,6 +2747,9 @@
     "err_campaigns_running": "An ad is running. It has to be stopped before we disconnect the account.",
     "err_launch_generic": "It did not work. Try again in a few minutes.",
     "disconnect_stop_first": "An ad is running. Stop it and disconnect the account?",
-    "disconnect_stop_and_go": "Stop and disconnect"
+    "disconnect_stop_and_go": "Stop and disconnect",
+    "launch_err_bad_key": "VK rejected the account key. Connect the account again.",
+    "launch_err_no_rights": "The key has no right to create campaigns. Check the app permissions in your VK account.",
+    "no_campaigns_yet": "No campaigns yet. Ask Alexandra or Kira to put an ad together — the draft will appear here."
   }
 }
