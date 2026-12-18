@@ -1565,7 +1565,8 @@
       "video": "Video",
       "agents": "Assistenten",
       "bots": "Telegram-Bots",
-      "products": "Produkte"
+      "products": "Produkte",
+      "ads": "Werbung"
     },
     "replace": "Ersetzen",
     "generate_button": "Generieren"
@@ -2230,7 +2231,6 @@
     "loginDisabledHint": "Warte, bis der Assistent geantwortet hat"
   },
   "ads": {
-    "nav": "Werbung",
     "title": "Werbung",
     "subtitle": "Zahlen zu deinen VK-Werbekampagnen: wie oft sie angezeigt wurden, wie viele geklickt haben und was es gekostet hat.",
     "connect_button": "Verbinden",

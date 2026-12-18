@@ -92,8 +92,9 @@ export function profileTarget(search: string): ProfileTarget {
 /**
  * Вкладки Студии по порядку на экране. Первая открывается на голом /studio;
  * генераторы — первыми (решение владельца 16.12.2026: перенесены из меню).
+ * «Реклама» — там же с 18.12.2026 (решение владельца: убрана из главного меню).
  */
-export const STUDIO_TABS = ['images', 'video', 'agents', 'bots', 'products'] as const;
+export const STUDIO_TABS = ['images', 'video', 'agents', 'bots', 'products', 'ads'] as const;
 export type StudioTab = (typeof STUDIO_TABS)[number];
 
 const isStudioTab = (word: string | null): word is StudioTab =>
@@ -123,7 +124,6 @@ export const SECTION_LINKS: readonly string[] = [
   ...PROFILE_CARDS.map((card) => `/profile?open=${card}`),
   '/help',
   '/support',
-  '/ads',
 ];
 
 /**

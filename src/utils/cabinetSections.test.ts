@@ -29,7 +29,6 @@ import {
  */
 // <<< АДРЕСА РАЗДЕЛОВ — общая таблица бэка и фронта, менять в обоих репозиториях
 const SECTION_TABLE = [
-  '/ads',
   '/chat',
   '/help',
   '/profile',
@@ -45,6 +44,7 @@ const SECTION_TABLE = [
   '/profile?settings=1',
   '/search',
   '/studio',
+  '/studio?tab=ads',
   '/studio?tab=agents',
   '/studio?tab=bots',
   '/studio?tab=images',
@@ -55,8 +55,13 @@ const SECTION_TABLE = [
 // >>> АДРЕСА РАЗДЕЛОВ
 
 describe('таблица адресов разделов', () => {
-  it('/ads открывает раздел «Реклама»: ссылка из ответа ассистента остаётся в кабинете', () => {
-    expect(SECTION_LINKS).toContain('/ads');
+  // «Реклама» переехала в Студию 18.12.2026 (решение владельца). Прежний
+  // короткий адрес живёт как перенаправление в App.tsx: ссылки из старых
+  // ответов ассистентов и закладки людей не должны выбрасывать из кабинета.
+  it('«Реклама» — вкладка Студии, а прежний /ads остаётся адресом кабинета', () => {
+    expect(SECTION_LINKS).toContain('/studio?tab=ads');
+    expect(SECTION_LINKS).not.toContain('/ads');
+    expect(studioTab('ads')).toBe('ads');
     expect(cabinetPath('https://my.linkeon.io/ads', 'my.linkeon.io')).toBe('/ads');
     expect(chatLinkPath('https://my.linkeon.io/ads', 'my.linkeon.io')).toBe('/ads');
   });
@@ -410,7 +415,7 @@ describe('isContactLink — почта и телефон открывает бр
 
 describe('studioTab — вкладка Студии по ?tab=', () => {
   it('порядок: генераторы первыми, первая — без параметра', () => {
-    expect([...STUDIO_TABS]).toEqual(['images', 'video', 'agents', 'bots', 'products']);
+    expect([...STUDIO_TABS]).toEqual(['images', 'video', 'agents', 'bots', 'products', 'ads']);
   });
 
   it.each([

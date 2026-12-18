@@ -1558,7 +1558,8 @@
       "video": "视频",
       "agents": "助手",
       "bots": "Telegram机器人",
-      "products": "产品"
+      "products": "产品",
+      "ads": "广告"
     },
     "replace": "替换",
     "generate_button": "生成"
@@ -2221,7 +2222,6 @@
     "loginDisabledHint": "请等待助手回答完毕"
   },
   "ads": {
-    "nav": "广告",
     "title": "广告",
     "subtitle": "您在 VK 的广告投放数据：展示了多少次、有多少人点击、花了多少钱。",
     "connect_button": "连接",

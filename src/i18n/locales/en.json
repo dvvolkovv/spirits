@@ -1995,7 +1995,8 @@
       "video": "Video",
       "agents": "Assistants",
       "bots": "Telegram bots",
-      "products": "Products"
+      "products": "Products",
+      "ads": "Advertising"
     },
     "replace": "Replace",
     "generate_button": "Generate"
@@ -2660,7 +2661,6 @@
     "loginDisabledHint": "Wait until the assistant answers"
   },
   "ads": {
-    "nav": "Advertising",
     "title": "Advertising",
     "subtitle": "Numbers for your VK ad campaigns: how many times they were shown, how many people clicked and what it cost.",
     "connect_button": "Connect",

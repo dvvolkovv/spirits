@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Bot, Coins, Film, Image, Send, Server, type LucideIcon } from 'lucide-react';
+import { Bot, Coins, Film, Image, Megaphone, Send, Server, type LucideIcon } from 'lucide-react';
 import { CustomAgentsListView } from '../components/custom-agents/CustomAgentsListView';
 import { TgBotsListView } from '../components/tg-bot/TgBotsListView';
 import { ProductsSection } from '../components/products/ProductsSection';
 import { PendingProductActions } from '../components/products/PendingProductActions';
 import ImageGenInterface from '../components/imagegen/ImageGenInterface';
 import VideoInterface from '../components/video/VideoInterface';
+import UserAdsView from '../components/ads/UserAdsView';
 import { useAuth } from '../contexts/AuthContext';
 import { formatNumber } from '../utils/formatters';
 import { isUuid } from '../utils/uuid';
@@ -19,6 +20,7 @@ const TAB_ICONS: Record<StudioTab, LucideIcon> = {
   agents: Bot,
   bots: Send,
   products: Server,
+  ads: Megaphone,
 };
 
 const StudioPage: React.FC = () => {
@@ -72,6 +74,7 @@ const StudioPage: React.FC = () => {
     agents: t('pages.studio.agents_subtitle'),
     bots: t('pages.studio.bots_subtitle'),
     products: t('products.subtitle'),
+    ads: t('ads.subtitle'),
   };
   // Баланс — на вкладках генераторов: он был в их шапке, а на телефоне
   // другого места, где его видно, нет.
@@ -134,6 +137,7 @@ const StudioPage: React.FC = () => {
         <PendingProductActions focusId={actionId} onCloseFocus={closeAction} onResolved={onActionResolved} />
       )}
       {tab === 'products' && <ProductsSection key={productsReloadKey} embedded />}
+      {tab === 'ads' && <UserAdsView embedded />}
     </div>
   );
 };

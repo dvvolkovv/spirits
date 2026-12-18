@@ -175,3 +175,28 @@ describe('раздел «Реклама»: подключён', () => {
     }
   });
 });
+
+// Раздел переехал вкладкой в Студию (18.12.2026). Во вкладке заголовок рисует
+// сама Студия: своя шапка здесь задвоила бы название, а свой overflow-y-auto
+// дал бы вторую полосу прокрутки внутри уже прокручиваемой страницы.
+describe('раздел внутри Студии', () => {
+  beforeEach(() => {
+    api.get.mockResolvedValue(ok({ connected: false, cabinetName: null, checkedAt: null, lastReason: null }));
+  });
+
+  it('embedded: без своей шапки и без своей прокрутки, содержимое на месте', async () => {
+    view = mount(<UserAdsView embedded />);
+    await settle();
+    // Проверяем заголовок разметкой, а не текстом: слово «Реклама» встречается
+    // и в теле («кабинет VK Реклама»), поиском по тексту шапку не отличить.
+    expect(view.container.querySelector('h1')).toBeNull();
+    expect(visibleText(view.container)).toContain(tRu('ads.connect_title'));
+    expect(view.container.querySelector('.overflow-y-auto')).toBeNull();
+  });
+
+  it('своим экраном шапка остаётся', async () => {
+    const c = render();
+    await settle();
+    expect(c.querySelector('h1')?.textContent).toContain(tRu('ads.title'));
+  });
+});

@@ -1572,7 +1572,8 @@
       "video": "Vidéo",
       "agents": "Assistants",
       "bots": "Bots Telegram",
-      "products": "Produits"
+      "products": "Produits",
+      "ads": "Publicité"
     },
     "replace": "Remplacer",
     "generate_button": "Générer"
@@ -2239,7 +2240,6 @@
     "loginDisabledHint": "Attends que l'assistant ait répondu"
   },
   "ads": {
-    "nav": "Publicité",
     "title": "Publicité",
     "subtitle": "Les chiffres de vos campagnes publicitaires VK : combien de fois elles ont été affichées, combien de personnes ont cliqué et combien cela a coûté.",
     "connect_button": "Connecter",

@@ -1962,7 +1962,8 @@
       "video": "Vídeo",
       "agents": "Assistentes",
       "bots": "Bots do Telegram",
-      "products": "Produtos"
+      "products": "Produtos",
+      "ads": "Publicidade"
     },
     "replace": "Substituir",
     "generate_button": "Gerar"
@@ -2629,7 +2630,6 @@
     "loginDisabledHint": "Aguarde até o assistente responder"
   },
   "ads": {
-    "nav": "Publicidade",
     "title": "Publicidade",
     "subtitle": "Números das suas campanhas de publicidade no VK: quantas vezes foram apresentadas, quantas pessoas clicaram e quanto custou.",
     "connect_button": "Ligar",

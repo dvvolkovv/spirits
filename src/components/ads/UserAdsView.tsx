@@ -51,7 +51,12 @@ interface Dashboard {
 const REASONS: readonly string[] = ['bad_key', 'no_rights', 'unavailable'];
 const STATES = ['delivering', 'paused', 'finished', 'active_idle', 'moderation', 'rejected', 'idle'];
 
-const UserAdsView: React.FC = () => {
+/**
+ * `embedded` — раздел нарисован вкладкой Студии (с 18.12.2026 он живёт там):
+ * заголовок и прокрутку даёт страница Студии, иначе шапка задвоится, а два
+ * вложенных `overflow-y-auto` на телефоне дадут две полосы прокрутки.
+ */
+const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const { t, i18n } = useTranslation();
   const lang = i18n?.language || 'ru';
 
@@ -365,6 +370,10 @@ const UserAdsView: React.FC = () => {
         </div>
       </>
     );
+  }
+
+  if (embedded) {
+    return <div className="max-w-3xl mx-auto p-4 sm:p-6">{body}</div>;
   }
 
   return (

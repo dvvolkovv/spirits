@@ -17,9 +17,12 @@ describe('App.tsx: раздел «Реклама»', () => {
     await expect(transformWithEsbuild(src, file, { loader: 'tsx' })).resolves.toBeTruthy();
   });
 
-  it('маршрут /ads ведёт на экран «Реклама», подключённый один раз', () => {
-    expect(src).toMatch(/<Route path="\/ads" element=\{<AdsPage \/>\} \/>/);
-    expect(src.match(/const AdsPage = lazy\(\(\) => import\('\.\/components\/ads\/UserAdsView'\)\);/g)).toHaveLength(1);
+  // С 18.12.2026 раздел живёт вкладкой Студии (решение владельца). Прежний
+  // адрес остался перенаправлением: он в закладках людей и в старых ответах
+  // ассистентов, и уводить с него на пустую страницу нельзя.
+  it('прежний /ads перенаправляет во вкладку Студии, а своего экрана больше не поднимает', () => {
+    expect(src).toMatch(/<Route path="\/ads" element=\{<Navigate to="\/studio\?tab=ads" replace \/>\} \/>/);
+    expect(src).not.toContain('AdsPage');
   });
 
   it('объявления модуля не попали в разметку: между <Routes> и </Routes> нет const/import', () => {

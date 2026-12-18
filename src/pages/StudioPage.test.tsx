@@ -79,6 +79,12 @@ vi.mock('../components/products/PendingProductActions', () => ({
 // Генераторы заглушены, как и соседи: тянут контексты и API.
 vi.mock('../components/imagegen/ImageGenInterface', () => ({ default: () => <div>ГЕНЕРАТОР-КАРТИНОК</div> }));
 vi.mock('../components/video/VideoInterface', () => ({ default: () => <div>ГЕНЕРАТОР-ВИДЕО</div> }));
+// «Реклама» — тоже сосед: на монтировании спрашивает у бэка состояние кабинета.
+// Заглушка печатает ещё и признак embedded: раздел обязан прийти без своей
+// шапки и без своей прокрутки, иначе в Студии задвоится заголовок.
+vi.mock('../components/ads/UserAdsView', () => ({
+  default: ({ embedded }: { embedded?: boolean }) => <div>{`РАЗДЕЛ-РЕКЛАМЫ:${embedded ? 'вложенный' : 'свой-экран'}`}</div>,
+}));
 // Настоящий formatNumber тянет i18n/index.ts — тот же обрыв, что у PendingProductActions.
 vi.mock('../utils/formatters', () => ({ formatNumber: (n: number) => `N${n}` }));
 
@@ -246,11 +252,11 @@ describe('карточка ожидания решила действие на �
 });
 
 describe('генераторы — первые вкладки Студии (16.12.2026)', () => {
-  it('пять вкладок, генераторы первыми', () => {
+  it('шесть вкладок, генераторы первыми, «Реклама» последней', () => {
     const { container } = mount(<StudioPage />);
     // На Изображениях соседи не нарисованы — все кнопки на экране это вкладки.
     const tabs = Array.from(container.querySelectorAll('button')).map((b) => b.textContent);
-    expect(tabs).toEqual(['images', 'video', 'agents', 'bots', 'products'].map((k) => tRu(`studio.tabs.${k}`)));
+    expect(tabs).toEqual(['images', 'video', 'agents', 'bots', 'products', 'ads'].map((k) => tRu(`studio.tabs.${k}`)));
   });
 
   it.each([
@@ -298,9 +304,35 @@ describe('генераторы — первые вкладки Студии (16.
   it.each([
     ['', 'pages.studio.images_subtitle'],
     ['tab=video', 'pages.studio.video_subtitle'],
+    ['tab=ads', 'ads.subtitle'],
   ])('подзаголовок при ?%s — свой', (s, key) => {
     search = s;
     const { container } = mount(<StudioPage />);
     expect(container.textContent).toContain(tRu(key));
+  });
+});
+
+// «Реклама» переехала из главного меню во вкладку Студии (решение владельца
+// 18.12.2026). Сторож держит оба места сразу — список вкладок и разбор ?tab=,
+// как у «Продуктов» выше: половина переезда выглядит поломкой.
+describe('вкладка «Реклама» в Студии (18.12.2026)', () => {
+  it('?tab=ads открывает раздел, и он нарисован без своей шапки', () => {
+    search = 'tab=ads';
+    const { container } = mount(<StudioPage />);
+    expect(container.textContent).toContain('РАЗДЕЛ-РЕКЛАМЫ:вложенный');
+    expect(container.textContent).not.toContain('ГЕНЕРАТОР-КАРТИНОК');
+  });
+
+  it('вкладка видна и ведёт на ?tab=ads', () => {
+    const { container } = mount(<StudioPage />);
+    click(byButton(container, new RegExp(`^${tRu('studio.tabs.ads')}$`))!);
+    const [next] = setParams.mock.calls[0] as [URLSearchParams];
+    expect(next.get('tab')).toBe('ads');
+  });
+
+  it('баланс на вкладке рекламы не рисуется — это не генератор', () => {
+    search = 'tab=ads';
+    const { container } = mount(<StudioPage />);
+    expect(container.textContent).not.toMatch(/N\d/);
   });
 });

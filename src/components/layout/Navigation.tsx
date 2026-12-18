@@ -13,7 +13,6 @@ import {
   Plus,
   HelpCircle,
   Sparkles,
-  Megaphone,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { TokenPackages } from '../tokens/TokenPackages';
@@ -68,12 +67,6 @@ const Navigation: React.FC = () => {
       isLogo: false,
       badge: peerBadge,
     },
-    {
-      to: '/ads',
-      icon: Megaphone,
-      label: t('ads.nav'),
-      isLogo: false,
-    },
   ];
 
   // Профиль отдельно — чтобы можно было вставить «Студию» (и другие админские
@@ -112,8 +105,9 @@ const Navigation: React.FC = () => {
   const navItems = [
     ...baseNavItems,
     // Студия доступна всем: генераторы изображений и видео, ассистенты,
-    // Telegram-боты и продукты — вкладками. Отдельных пунктов генераторов
-    // и «Продуктов» больше нет (генераторы переехали 16.12.2026).
+    // Telegram-боты, продукты и реклама — вкладками. Отдельных пунктов
+    // генераторов, «Продуктов» и «Рекламы» больше нет (генераторы переехали
+    // 16.12.2026, реклама — 18.12.2026, оба раза по решению владельца).
     studioNavItem,
     // Админ-инструменты — только для админов.
     ...(user?.isAdmin ? [adminNavItem] : []),
