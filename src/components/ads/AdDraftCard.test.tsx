@@ -173,3 +173,36 @@ describe('язык экрана', () => {
     }
   });
 });
+
+// Находки рецензии 18.12.2026: после осечки кампанию надо уметь запустить
+// снова, а всё, что может крутиться, — остановить.
+describe('после осечки и во время остановки', () => {
+  it('«не запустилась» — есть «Запустить» снова и названа причина', () => {
+    const { container } = mount(
+      <AdDraftCard draft={draft({ state: 'failed', lastReason: 'no_money' })} onLaunch={vi.fn()} onStop={vi.fn()} />,
+    );
+
+    expect(byButton(container, new RegExp(tRu('ads.launch_button')))).not.toBeNull();
+    expect(visibleText(container)).toContain(tRu('ads.err_no_money'));
+  });
+
+  it('«не запустилась», но кампания в VK — есть и «Остановить»', () => {
+    const { container } = mount(
+      <AdDraftCard draft={draft({ state: 'failed', inVk: true })} onLaunch={vi.fn()} onStop={vi.fn()} />,
+    );
+
+    expect(byButton(container, new RegExp(tRu('ads.stop_button')))).not.toBeNull();
+  });
+
+  it('«останавливаем» — кнопку можно нажать ещё раз', () => {
+    const { container } = mount(<AdDraftCard draft={draft({ state: 'stopping' })} onLaunch={vi.fn()} onStop={vi.fn()} />);
+
+    expect(byButton(container, new RegExp(tRu('ads.stop_button')))).not.toBeNull();
+  });
+
+  it('пока кампания собирается, остановить тоже можно', () => {
+    const { container } = mount(<AdDraftCard draft={draft({ state: 'launching' })} onLaunch={vi.fn()} onStop={vi.fn()} />);
+
+    expect(byButton(container, new RegExp(tRu('ads.stop_button')))).not.toBeNull();
+  });
+});

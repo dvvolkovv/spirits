@@ -30,6 +30,8 @@ export interface AdDraftView {
   creatives: { url: string }[];
   version: number;
   confirmedAmountRub: number | null;
+  /** Есть ли у кампании объекты в VK: по нему решается, можно ли её останавливать. */
+  inVk?: boolean;
   confirmedAt: string | null;
   lastReason: string | null;
   updatedAt: string | null;
@@ -92,8 +94,16 @@ const AdDraftCard: React.FC<Props> = ({ draft, onLaunch, onStop }) => {
     }
   };
 
-  const canLaunch = draft.state === 'awaiting' && draft.amountRub !== null;
-  const canStop = draft.state === 'running' || draft.state === 'launching';
+  // Повтор после осечки — не роскошь: после отказа VK («не хватило денег»,
+  // «попробуйте через минуту») кампанию иначе пришлось бы собирать заново.
+  const canLaunch = (draft.state === 'awaiting' || draft.state === 'failed') && draft.amountRub !== null;
+  // Остановить можно всё, что может крутиться, — включая «не запустилась» с
+  // уже созданной кампанией и повторную попытку из «останавливаем».
+  const canStop =
+    draft.state === 'running' ||
+    draft.state === 'launching' ||
+    draft.state === 'stopping' ||
+    ((draft.state === 'failed' || draft.state === 'rejected') && draft.inVk === true);
 
   const geo = draft.geoRegions.includes(RUSSIA)
     ? t('ads.geo_russia')
@@ -155,6 +165,12 @@ const AdDraftCard: React.FC<Props> = ({ draft, onLaunch, onStop }) => {
               </div>
             )}
           </div>
+
+          {draft.lastReason && (draft.state === 'failed' || draft.state === 'rejected') && (
+            <p className="text-sm text-amber-800 bg-amber-50 rounded-lg p-3 mb-3">
+              {t(ERROR_KEYS[draft.lastReason] ?? 'ads.err_launch_generic')}
+            </p>
+          )}
 
           {canLaunch && (
             <ul className="text-xs text-gray-600 space-y-1 mb-3 list-disc pl-4">
