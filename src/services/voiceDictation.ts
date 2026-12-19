@@ -21,6 +21,7 @@ export class VoiceDictation {
   private sink: GainNode | null = null;   // тихий сток (gain 0) — чтобы iOS «тянул» граф
   private ws: WebSocket | null = null;
   private stopped = false;
+  private onVisibility: (() => void) | null = null;
 
   get active(): boolean {
     return !!this.ws && !this.stopped;
@@ -51,6 +52,15 @@ export class VoiceDictation {
       cb.onError?.('mic_denied');
       return;
     }
+    // Android может отдать трек заглушённым или заглушить его на ходу — тогда
+    // в кадрах тишина, а микрофон в интерфейсе горит. Сообщаем серверу, чтобы
+    // в итоге сессии было видно, почему не распознавалось.
+    const track = this.stream.getAudioTracks()[0];
+    if (track) {
+      track.onmute = () => this.sendDiag({ event: 'mute' });
+      track.onunmute = () => this.sendDiag({ event: 'unmute' });
+      track.onended = () => this.sendDiag({ event: 'ended' });
+    }
 
     this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
     // iOS Safari: AudioContext стартует в 'suspended' — без res() worklet не
@@ -78,6 +88,9 @@ export class VoiceDictation {
     }
     this.ws = new WebSocket(`${wsBase}/voice/stream?token=${encodeURIComponent(token)}`);
     this.ws.binaryType = 'arraybuffer';
+    this.ws.onopen = () => this.sendOpenDiag();
+    this.onVisibility = () => this.sendDiag({ event: document.visibilityState === 'hidden' ? 'hidden' : 'visible' });
+    document.addEventListener('visibilitychange', this.onVisibility);
 
     this.ws.onmessage = (ev) => {
       let m: any;
@@ -94,7 +107,9 @@ export class VoiceDictation {
     this.source = this.ctx.createMediaStreamSource(this.stream);
     this.node = new AudioWorkletNode(this.ctx, 'pcm-recorder');
     this.node.port.onmessage = (ev: MessageEvent) => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(ev.data);
+      // После «стоп» кадры не шлём: сервер уже завершил стрим, и запись в него
+      // рвала сессию до финала SpeechKit.
+      if (!this.stopped && this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(ev.data);
     };
     // источник → ворклет → тихий gain(0) → выход. iOS Safari вызывает process()
     // только если граф доходит до destination; gain=0 убирает эхо. (На десктопе
@@ -104,6 +119,37 @@ export class VoiceDictation {
     this.source.connect(this.node);
     this.node.connect(this.sink);
     this.sink.connect(this.ctx.destination);
+  }
+
+  /** Диагностика микрофона на сервер (spirits_back voice-ws: строка итога сессии). */
+  private sendDiag(fields: Record<string, unknown>): void {
+    try {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ type: 'diag', ...fields }));
+    } catch {}
+  }
+
+  private sendOpenDiag(): void {
+    const track = this.stream?.getAudioTracks()[0];
+    const st: MediaTrackSettings = track?.getSettings?.() ?? {};
+    this.sendDiag({
+      label: track?.label,
+      muted: track?.muted,
+      enabled: track?.enabled,
+      readyState: track?.readyState,
+      sampleRate: st.sampleRate,
+      channelCount: st.channelCount,
+      echoCancellation: st.echoCancellation,
+      noiseSuppression: st.noiseSuppression,
+      autoGainControl: st.autoGainControl,
+      ctxRate: this.ctx?.sampleRate,
+      ctxState: this.ctx?.state,
+      visibility: document.visibilityState,
+    });
+    // Сколько микрофонов видит браузер: больше одного — повод подозревать
+    // гарнитуру или Bluetooth, на которые Android мог переключить запись.
+    navigator.mediaDevices.enumerateDevices?.()
+      .then((list) => this.sendDiag({ inputs: list.filter((d) => d.kind === 'audioinput').length }))
+      .catch(() => {});
   }
 
   /** Завершить речь: попросить сервер отдать финал, затем закрыть. */
@@ -121,6 +167,7 @@ export class VoiceDictation {
   }
 
   private async cleanup(): Promise<void> {
+    if (this.onVisibility) { document.removeEventListener('visibilitychange', this.onVisibility); this.onVisibility = null; }
     try { this.source?.disconnect(); } catch {}
     try { this.node?.disconnect(); } catch {}
     try { this.sink?.disconnect(); } catch {}
