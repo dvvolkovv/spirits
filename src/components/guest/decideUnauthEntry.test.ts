@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decideUnauthEntry } from './decideUnauthEntry';
 
-const guest = { native: false, installedApp: false, mode: 'on' as const, preview: false, hasAccount: false, pathname: '/chat' };
+const guest = { native: false, installedApp: false, loginRequested: false, mode: 'on' as const, preview: false, hasAccount: false, pathname: '/chat' };
 
 describe('проба или экран входа', () => {
   it('новое устройство, режим «вкл», / или /chat — проба', () => {
@@ -21,6 +21,12 @@ describe('проба или экран входа', () => {
     expect(decideUnauthEntry({ ...guest, installedApp: true })).toBe('login');
     expect(decideUnauthEntry({ ...guest, installedApp: true, pathname: '/' })).toBe('login');
     expect(decideUnauthEntry({ ...guest, installedApp: true, mode: 'preview', preview: true })).toBe('login');
+  });
+  // Кнопка «Войти» со страницы «Ссылка устарела» (письмо со входом открыли
+  // позже 10 минут): человек хочет войти, проба с Романом ему не к месту.
+  it('?login=1 — вход, даже на новом устройстве', () => {
+    expect(decideUnauthEntry({ ...guest, loginRequested: true })).toBe('login');
+    expect(decideUnauthEntry({ ...guest, loginRequested: true, pathname: '/' })).toBe('login');
   });
   it('другие разделы кабинета — вход', () => {
     expect(decideUnauthEntry({ ...guest, pathname: '/studio' })).toBe('login');

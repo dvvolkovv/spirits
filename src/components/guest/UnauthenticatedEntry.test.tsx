@@ -23,6 +23,7 @@ beforeEach(() => {
   sessionStorage.clear();
   config.mockReset();
   delete (window as any).Capacitor;
+  delete (window.navigator as any).standalone;
 });
 afterEach(() => { view?.unmount(); view = null; });
 
@@ -63,5 +64,20 @@ describe('кабинет без входа', () => {
     config.mockResolvedValue(null);
     await open('/');
     expect(visibleText(view!.container)).toContain('экран входа');
+  });
+
+  it('иконка с экрана «Домой» на iPhone — экран входа без запроса', async () => {
+    Object.defineProperty(window.navigator, 'standalone', { value: true, configurable: true });
+    config.mockResolvedValue({ mode: 'on', answersPerTrial: 3, maxChars: 2000 });
+    await open('/chat');
+    expect(visibleText(view!.container)).toContain('экран входа');
+    expect(config).not.toHaveBeenCalled();
+  });
+
+  it('/chat?login=1 — экран входа без запроса', async () => {
+    config.mockResolvedValue({ mode: 'on', answersPerTrial: 3, maxChars: 2000 });
+    await open('/chat?login=1');
+    expect(visibleText(view!.container)).toContain('экран входа');
+    expect(config).not.toHaveBeenCalled();
   });
 });
