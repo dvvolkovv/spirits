@@ -15,7 +15,10 @@ interface UserRow {
   balance: number;
   spent_total: number;
   spent_period: number;
+  /** Последнее списание токенов — не заход: кто вошёл и не писал, здесь пустой. */
   last_active: string | null;
+  /** Последний заход — вход или продление токена (user_devices). */
+  last_seen?: string | null;
   paid_count: number;
   paid_rub: number;
   referral_leader_name: string | null;
@@ -122,7 +125,7 @@ const formatRelative = (iso: string | null) => {
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 };
 
-type UserSortKey = 'registered_at' | 'last_active' | 'spent_period' | 'balance' | 'paid_count';
+type UserSortKey = 'registered_at' | 'last_seen' | 'last_active' | 'spent_period' | 'balance' | 'paid_count';
 type Metric = 'unique_users' | 'new_users';
 const PERIODS: number[] = [7, 30, 90];
 
@@ -184,6 +187,7 @@ const AdminUsersView: React.FC = () => {
 
   const sortedUsers = useTableSort(filteredUsers, sort, {
     registered_at: cmp.date<UserRow>(u => u.registered_at),
+    last_seen: cmp.date<UserRow>(u => u.last_seen ?? null),
     last_active: cmp.date<UserRow>(u => u.last_active),
     spent_period: cmp.num<UserRow>(u => u.spent_period),
     balance: cmp.num<UserRow>(u => u.balance),
@@ -409,6 +413,8 @@ const AdminUsersView: React.FC = () => {
               options={[
                 { key: 'spent_period', dir: 'desc', label: 'Списано за 30 дн: по убыванию' },
                 { key: 'spent_period', dir: 'asc', label: 'Списано за 30 дн: по возрастанию' },
+                { key: 'last_seen', dir: 'desc', label: 'Последний заход: сначала новые' },
+                { key: 'last_seen', dir: 'asc', label: 'Последний заход: сначала давние' },
                 { key: 'last_active', dir: 'desc', label: 'Последняя активность: сначала новые' },
                 { key: 'last_active', dir: 'asc', label: 'Последняя активность: сначала давние' },
                 { key: 'registered_at', dir: 'desc', label: 'Регистрация: сначала новые' },
@@ -448,6 +454,7 @@ const AdminUsersView: React.FC = () => {
                   fields={[
                     { label: 'Баланс', value: formatTokens(u.balance) },
                     { label: 'Списано за 30 дн', value: u.spent_period > 0 ? `−${formatTokens(u.spent_period)}` : '—' },
+                    { label: 'Последний заход', value: formatRelative(u.last_seen ?? null) },
                     { label: 'Последняя активность', value: formatRelative(u.last_active) },
                     { label: 'Платежи', value: u.paid_count > 0 ? `${u.paid_count} · ${formatRub(u.paid_rub)}` : '—' },
                     { label: 'Реферал', value: u.referral_leader_name || '—' },
@@ -467,6 +474,7 @@ const AdminUsersView: React.FC = () => {
                         Зарегистрирован
                       </span>
                     </SortableTh>
+                    <SortableTh sortKey="last_seen" state={sort} onSort={setSort}>Последний заход</SortableTh>
                     <SortableTh sortKey="last_active" state={sort} onSort={setSort}>Последняя активность</SortableTh>
                     <SortableTh sortKey="spent_period" state={sort} onSort={setSort} align="right">Списано за 30 дн</SortableTh>
                     <SortableTh sortKey="balance" state={sort} onSort={setSort} align="right">Баланс</SortableTh>
@@ -497,6 +505,7 @@ const AdminUsersView: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-gray-600 whitespace-nowrap">{formatDateOnly(u.registered_at)}</td>
+                      <td className="px-4 py-2.5 text-gray-500 whitespace-nowrap">{formatRelative(u.last_seen ?? null)}</td>
                       <td className="px-4 py-2.5 text-gray-500 whitespace-nowrap">{formatRelative(u.last_active)}</td>
                       <td className="px-4 py-2.5 text-right text-amber-700 font-medium">
                         {u.spent_period > 0 ? `−${formatTokens(u.spent_period)}` : <span className="text-gray-300 font-normal">—</span>}

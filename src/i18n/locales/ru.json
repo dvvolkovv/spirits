@@ -954,6 +954,7 @@
       "title": "Активность пользователя",
       "registeredOn": "с",
       "empty": "Нет данных за выбранный период",
+      "fromTrial": "из пробы",
       "kpis": {
         "balance": "Баланс",
         "spentPeriod": "Списано за период",
@@ -963,6 +964,7 @@
         "calls": "Звонков",
         "allTime": "всего",
         "lastActive": "актив",
+        "lastSeen": "заход",
         "noPayments": "без оплат"
       },
       "chart": {

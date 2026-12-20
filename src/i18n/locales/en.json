@@ -949,6 +949,7 @@
       "title": "User activity",
       "registeredOn": "since",
       "empty": "No data for the selected period",
+      "fromTrial": "from trial",
       "kpis": {
         "balance": "Balance",
         "spentPeriod": "Spent in period",
@@ -958,6 +959,7 @@
         "calls": "Calls",
         "allTime": "all",
         "lastActive": "active",
+        "lastSeen": "visited",
         "noPayments": "no payments"
       },
       "chart": {

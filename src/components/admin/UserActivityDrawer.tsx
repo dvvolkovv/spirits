@@ -38,7 +38,10 @@ interface ActivityResp {
     paid_count: number;
     paid_rub: number;
     referral_leader_name: string | null;
+    /** Последнее списание токенов. */
     last_active: string | null;
+    /** Последний заход — вход или продление токена (user_devices). */
+    last_seen?: string | null;
   } | null;
   totals: {
     spent_total: number;
@@ -56,6 +59,8 @@ interface ActivityResp {
     id: string; created_at: string; agent_id: number | null;
     agent_name: string | null; role: string; preview: string;
     source?: MessageSource; channel_title?: string | null;
+    /** Реплика из пробы без входа, перенесённая в аккаунт при регистрации. */
+    from_trial?: boolean;
   }>;
   payments?: Array<{
     id: string;
@@ -454,9 +459,16 @@ const UserActivityDrawer: React.FC<Props> = ({ phone, onClose }) => {
                   label={t('admin.userActivity.kpis.calls', 'Звонков')}
                   value={formatTokens(data.totals.calls_count)}
                   hint={
-                    data.user?.last_active
-                      ? `${t('admin.userActivity.kpis.lastActive', 'актив')}: ${formatRelative(data.user.last_active)}`
-                      : undefined
+                    // Заход отдельно от «актив» (последнего списания): вошедший,
+                    // но не писавший, иначе выглядит не заходившим.
+                    [
+                      data.user?.last_seen
+                        ? `${t('admin.userActivity.kpis.lastSeen', 'заход')}: ${formatRelative(data.user.last_seen)}`
+                        : null,
+                      data.user?.last_active
+                        ? `${t('admin.userActivity.kpis.lastActive', 'актив')}: ${formatRelative(data.user.last_active)}`
+                        : null,
+                    ].filter(Boolean).join(' · ') || undefined
                   }
                 />
               </div>
@@ -950,6 +962,11 @@ const UserActivityDrawer: React.FC<Props> = ({ phone, onClose }) => {
                                 ? t('admin.userActivity.role.user', 'Пользователь')
                                 : (m.agent_name || t('admin.userActivity.role.assistant', 'Ассистент'))}
                               <SourceBadge source={m.source} title={m.channel_title} />
+                              {m.from_trial && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-medium whitespace-nowrap">
+                                  {t('admin.userActivity.fromTrial', 'из пробы')}
+                                </span>
+                              )}
                             </span>
                             <span className="text-gray-400 text-xs whitespace-nowrap">{formatDateTime(m.created_at)}</span>
                           </div>
