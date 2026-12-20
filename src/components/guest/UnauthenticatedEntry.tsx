@@ -5,6 +5,7 @@ import { decideUnauthEntry } from './decideUnauthEntry';
 import { fetchGuestConfig } from './guestApi';
 import { hasAccount, previewRequested, rememberPreviewFromUrl } from './guestStorage';
 import type { GuestConfig } from './guestTypes';
+import { isInstalledApp } from '../../utils/installedApp';
 
 /** Запасной экран, когда проба недоступна (сбой чанка или ошибка внутри
  * пробы, C2) — обычный вход, как если бы пробы не было вовсе. */
@@ -90,7 +91,7 @@ const UnauthenticatedEntry: React.FC = () => {
   // ?trial=1 на каждой перерисовке — не проблема, тот же ключ получает то же
   // '1' (а без ?trial=1 вызов и вовсе no-op, см. rememberPreviewFromUrl).
   rememberPreviewFromUrl(location.search);
-  const base = { native: isNative(), hasAccount: hasAccount(), pathname: location.pathname };
+  const base = { native: isNative(), installedApp: isInstalledApp(), hasAccount: hasAccount(), pathname: location.pathname };
   const possible = decideUnauthEntry({ ...base, mode: 'on', preview: true }) === 'guest';
   const [config, setConfig] = useState<GuestConfig | null | undefined>(undefined);
 
