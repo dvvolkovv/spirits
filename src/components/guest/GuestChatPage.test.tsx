@@ -26,6 +26,7 @@ vi.mock('./GuestChat', () => ({
       <div>
         <div>чат:{p.assistantId}:{p.assistantName}:{p.initialMessages.length}:{p.draft?.text ?? ''}</div>
         <button type="button" onClick={() => p.onBusyChange?.(true)}>ход идёт (мок)</button>
+        <button type="button" onClick={() => p.onInputChange?.('сколько стоит договор')}>печатает (мок)</button>
       </div>
     );
   },
@@ -35,6 +36,7 @@ vi.mock('./guestApi', () => ({ fetchGuestAgents: vi.fn(), loadGuestSession: vi.f
 import { avatarService } from '../../services/avatarService';
 import { fetchGuestAgents, loadGuestSession } from './guestApi';
 import GuestChatPage from './GuestChatPage';
+import { hasPendingDraftFor, takePendingDraftFor } from '../../utils/pendingDraft';
 
 const agents = fetchGuestAgents as unknown as ReturnType<typeof vi.fn>;
 const session = loadGuestSession as unknown as ReturnType<typeof vi.fn>;
@@ -308,6 +310,38 @@ describe('страница пробы', () => {
   // ?assistant= в адресе (setSearchParams(..., { replace: true })), чтобы
   // useEntryParams (общий у страницы пробы и экрана входа) запомнил нового
   // ассистента как намерение входа — а не того, с кем открыли страницу.
+  // 19.12.2026: человек открыл /chat, увидел пробу с Романом и сразу нажал
+  // «Войти», ничего не написав. Ассистент запоминался только после первого
+  // вопроса (onToken), поэтому кабинет после входа встретил его экраном
+  // выбора темы — там он и остался. Кабинет должен открыть того, кого он видел.
+  it('«Войти» без единого вопроса — после входа кабинет откроет того же ассистента', async () => {
+    await open('/chat');
+    expect(localStorage.getItem('pending_assistant')).toBeNull();
+    click(byButton(view!.container, /^Войти$/)!);
+    expect(JSON.parse(localStorage.getItem('pending_assistant') ?? 'null')).toMatchObject({ value: '12' });
+  });
+
+  it('«Войти» с недописанным вопросом — текст переживает вход и ждёт в поле кабинета', async () => {
+    await open('/chat');
+    click(byButton(view!.container, /печатает \(мок\)/)!);
+    click(byButton(view!.container, /^Войти$/)!);
+    expect(takePendingDraftFor('12')).toBe('сколько стоит договор');
+  });
+
+  it('«Вернуться» после «Войти» — черновик для кабинета снят, в пробе текст остаётся в поле', async () => {
+    await open('/chat');
+    click(byButton(view!.container, /печатает \(мок\)/)!);
+    click(byButton(view!.container, /^Войти$/)!);
+    click(byButton(view!.container, /Вернуться к разговору/)!);
+    expect(hasPendingDraftFor('12')).toBe(false);
+  });
+
+  it('«Войти» с пустым полем — черновик не пишется', async () => {
+    await open('/chat');
+    click(byButton(view!.container, /^Войти$/)!);
+    expect(hasPendingDraftFor('12')).toBe(false);
+  });
+
   it('смена ассистента в select обновляет ?assistant= и намерение входа (доп. B6)', async () => {
     await openWithProbe('/chat?assistant=12');
     const select = view!.container.querySelector('select') as HTMLSelectElement | null;
