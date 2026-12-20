@@ -53,13 +53,14 @@ const ACTIVE = {
   totals: { total_users: 3, new_30d: 0, new_7d: 0, new_today: 0, dau: 0, wau: 0, mau: 0 },
 };
 
-const mkUser = (phone: string, last_active: string | null = null) => ({
+const mkUser = (phone: string, last_active: string | null = null, last_seen: string | null = null) => ({
   phone,
   registered_at: '2026-01-01T00:00:00Z',
   balance: 1000,
   spent_total: 0,
   spent_period: 0,
   last_active,
+  last_seen,
   paid_count: 0,
   paid_rub: 0,
   referral_leader_name: null,
@@ -69,9 +70,10 @@ const mkUser = (phone: string, last_active: string | null = null) => ({
 const USERS = {
   hours: 720,
   users: [
-    mkUser('70000000001', '2026-01-01T00:00:00Z'),
+    mkUser('70000000001', '2026-01-01T00:00:00Z', '2026-01-02T12:00:00Z'),
     mkUser('70000000002', '2026-01-03T00:00:00Z'),
-    mkUser('70000000003'),
+    // Вошёл и ничего не написал: расхода нет, а заход есть.
+    mkUser('70000000003', null, '2026-01-05T12:00:00Z'),
   ],
   totals: { users_with_balance: 3, users_total: 3, total_balance: 3000 },
 };
@@ -215,6 +217,26 @@ describe('AdminUsersView — кнопка «Открыть карточку» п
       expect(emptyOption).not.toBeNull();
       expect(emptyOption!.textContent).toBe('Без сортировки');
       expect(select.value).toBe('');
+    });
+  });
+
+  // 20.12.2026: «зарегистрировались, но не зашли» — а они заходили.
+  // «Последняя активность» считается по списаниям; заход — отдельно.
+  describe('последний заход', () => {
+    it('в таблице есть колонка «Последний заход»', () => {
+      const headers = Array.from(container.querySelectorAll('th'), (th) => th.textContent ?? '');
+      expect(headers.some((h) => h.includes('Последний заход'))).toBe(true);
+    });
+
+    it('вошёл без расхода — в карточке дата захода, а не прочерк', () => {
+      const card = q('admin-user-mobile-card-70000000003');
+      expect(card?.textContent).toContain('Последний заход');
+      expect(card?.textContent).toContain('05.01.2026');
+    });
+
+    it('мобильная сортировка по заходу: сначала новые, без захода — в конце', async () => {
+      await chooseMobileSort('last_seen|desc');
+      expect(mobileCardPhones()).toEqual(['70000000003', '70000000001', '70000000002']);
     });
   });
 });
