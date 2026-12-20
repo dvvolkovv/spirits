@@ -8,6 +8,9 @@ export interface EntryInput {
   /** Запуск с иконки на экране «Домой» (PWA). На iPhone у неё своё хранилище,
    * без токена из Safari, — пустое хранилище тут не значит «новый человек». */
   installedApp: boolean;
+  /** Адрес с ?login=1 — человек нажал «Войти» (например, на странице
+   * «Ссылка устарела»), ему нужен вход, а не проба. */
+  loginRequested: boolean;
   /** Режим с сервера; null — сервер не ответил. */
   mode: GuestMode | null;
   /** Вкладка открыта с ?trial=1. */
@@ -23,7 +26,7 @@ export interface EntryInput {
  * Иконку на экране «Домой» ставят те, кто уже пришёл к нам, — им нужен их аккаунт.
  */
 export function decideUnauthEntry(i: EntryInput): UnauthEntry {
-  if (i.native || i.installedApp || i.hasAccount) return 'login';
+  if (i.native || i.installedApp || i.loginRequested || i.hasAccount) return 'login';
   const path = i.pathname.replace(/\/+$/, '') || '/';
   if (path !== '/' && path !== '/chat') return 'login';
   if (i.mode === 'on') return 'guest';

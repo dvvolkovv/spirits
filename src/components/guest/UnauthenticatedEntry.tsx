@@ -91,7 +91,13 @@ const UnauthenticatedEntry: React.FC = () => {
   // ?trial=1 на каждой перерисовке — не проблема, тот же ключ получает то же
   // '1' (а без ?trial=1 вызов и вовсе no-op, см. rememberPreviewFromUrl).
   rememberPreviewFromUrl(location.search);
-  const base = { native: isNative(), installedApp: isInstalledApp(), hasAccount: hasAccount(), pathname: location.pathname };
+  const base = {
+    native: isNative(),
+    installedApp: isInstalledApp(),
+    loginRequested: new URLSearchParams(location.search).get('login') === '1',
+    hasAccount: hasAccount(),
+    pathname: location.pathname,
+  };
   const possible = decideUnauthEntry({ ...base, mode: 'on', preview: true }) === 'guest';
   const [config, setConfig] = useState<GuestConfig | null | undefined>(undefined);
 
