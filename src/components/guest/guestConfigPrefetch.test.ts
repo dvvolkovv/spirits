@@ -34,6 +34,8 @@ beforeEach(() => {
   // тестом — иначе Capacitor, выставленный в одном тесте, молча протёк бы в
   // следующий (здесь нет localStorage.clear() для window-полей).
   delete (window as any).Capacitor;
+  delete (window.navigator as any).standalone;
+  delete (window as any).matchMedia;
 });
 
 afterEach(() => {
@@ -97,5 +99,27 @@ describe('ранний запрос конфигурации пробы (data-gu
     open('/chat');
     expect(fetchMock).not.toHaveBeenCalled();
     expect((window as any).__guestConfigPrefetch).toBeUndefined();
+  });
+
+  // Запуск с экрана «Домой»: у установленного приложения (на iPhone — своё
+  // хранилище, без токена) правило decideUnauthEntry даёт вход, а не пробу —
+  // ответ на этот запрос тоже никто не прочитает.
+  it('установленное приложение на iPhone (navigator.standalone) — запрос не уходит', () => {
+    Object.defineProperty(window.navigator, 'standalone', { value: true, configurable: true });
+    open('/chat');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((window as any).__guestConfigPrefetch).toBeUndefined();
+  });
+
+  it('установленное приложение (display-mode: standalone) — запрос не уходит', () => {
+    (window as any).matchMedia = (q: string) => ({ matches: q === '(display-mode: standalone)' });
+    open('/chat');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('обычная вкладка браузера (display-mode: browser) — запрос уходит', () => {
+    (window as any).matchMedia = (q: string) => ({ matches: q === '(display-mode: browser)' });
+    open('/chat');
+    expect(fetchMock).toHaveBeenCalled();
   });
 });

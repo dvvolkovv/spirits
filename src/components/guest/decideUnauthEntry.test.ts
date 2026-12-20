@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decideUnauthEntry } from './decideUnauthEntry';
 
-const guest = { native: false, mode: 'on' as const, preview: false, hasAccount: false, pathname: '/chat' };
+const guest = { native: false, installedApp: false, mode: 'on' as const, preview: false, hasAccount: false, pathname: '/chat' };
 
 describe('проба или экран входа', () => {
   it('новое устройство, режим «вкл», / или /chat — проба', () => {
@@ -13,6 +13,14 @@ describe('проба или экран входа', () => {
   });
   it('нативная сборка — вход', () => {
     expect(decideUnauthEntry({ ...guest, native: true })).toBe('login');
+  });
+  // 19.12.2026: человек вошёл в Safari, добавил сайт на экран «Домой» и открыл
+  // иконку. У такого приложения на iPhone своё хранилище — ни токена, ни
+  // отметки «входили» там нет, и вместо его аккаунта встречала гостевая проба.
+  it('запуск с экрана «Домой» (установленное приложение) — вход', () => {
+    expect(decideUnauthEntry({ ...guest, installedApp: true })).toBe('login');
+    expect(decideUnauthEntry({ ...guest, installedApp: true, pathname: '/' })).toBe('login');
+    expect(decideUnauthEntry({ ...guest, installedApp: true, mode: 'preview', preview: true })).toBe('login');
   });
   it('другие разделы кабинета — вход', () => {
     expect(decideUnauthEntry({ ...guest, pathname: '/studio' })).toBe('login');
