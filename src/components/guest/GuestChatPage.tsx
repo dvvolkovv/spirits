@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import OnboardingPage from '../../pages/OnboardingPage';
 import { avatarService } from '../../services/avatarService';
 import { track } from '../../services/eventsClient';
 import { rememberPendingAssistant } from '../../utils/pendingAssistant';
-import { takePendingDraftEntry } from '../../utils/pendingDraft';
+import { forgetPendingDraft, savePendingDraft, takePendingDraftEntry } from '../../utils/pendingDraft';
 import { useEntryParams } from '../onboarding/useEntryParams';
 import GuestChat from './GuestChat';
 import { fetchGuestAgents, loadGuestSession } from './guestApi';
@@ -51,6 +51,10 @@ const GuestChatPage: React.FC<Props> = ({ config, preview }) => {
   /** Идёт ход у GuestChat (ревью A7) — пока true, «Войти» в шапке недоступна:
    * перенос пробы посреди ответа теряет пару, которая ещё пишется. */
   const [busy, setBusy] = useState(false);
+  /** Что сейчас в поле ввода пробы — недописанный вопрос переносится во вход. */
+  const unsentRef = useRef('');
+  /** Черновик положен в pending_draft по «Войти» — «Вернуться» его снимает. */
+  const draftForLogin = useRef(false);
 
   /**
    * Общий сброс пробы: и при возврате со своего экрана входа после «Не
@@ -60,6 +64,7 @@ const GuestChatPage: React.FC<Props> = ({ config, preview }) => {
    * обязаны идти до любого раннего return.
    */
   const onTrialGone = (unsent: string) => {
+    unsentRef.current = unsent;
     forgetTrial();
     setRestored(null);
     setStarted(false);
@@ -220,6 +225,7 @@ const GuestChatPage: React.FC<Props> = ({ config, preview }) => {
                   const id = e.target.value;
                   setAssistantId(id);
                   setDraft(null);
+                  unsentRef.current = '';
                   setGeneration((g) => g + 1);
                   // Доп. B6: тот же ассистент — в адресе, не только в состоянии
                   // страницы. useEntryParams (страницы пробы и экрана входа)
@@ -248,7 +254,18 @@ const GuestChatPage: React.FC<Props> = ({ config, preview }) => {
             // m1: не просто disabled — подсказка ПОЧЕМУ (перенос пробы
             // посреди ответа теряет пару, которая ещё пишется).
             title={busy ? t('guest.loginDisabledHint') : undefined}
-            onClick={() => setShowLogin(true)}
+            onClick={() => {
+              // 19.12.2026: человек увидел пробу с Романом и сразу нажал
+              // «Войти», ничего не написав. Ассистент запоминался только с
+              // первым вопросом (onToken), и кабинет встретил его экраном
+              // выбора темы — там он и остался. Теперь кабинет после входа
+              // открывает того же ассистента, а недописанный вопрос ждёт в
+              // его поле (ChatInterface берёт его через takePendingDraftFor).
+              rememberPendingAssistant(assistantId);
+              draftForLogin.current = unsentRef.current.trim().length > 0;
+              if (draftForLogin.current) savePendingDraft(unsentRef.current, assistantId);
+              setShowLogin(true);
+            }}
             className="shrink-0 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50"
           >
             {t('guest.login')}
@@ -269,6 +286,7 @@ const GuestChatPage: React.FC<Props> = ({ config, preview }) => {
             onStarted={() => setStarted(true)}
             onTrialGone={onTrialGone}
             onBusyChange={setBusy}
+            onInputChange={(text) => { unsentRef.current = text; }}
           />
         </main>
       </div>
@@ -309,6 +327,12 @@ const GuestChatPage: React.FC<Props> = ({ config, preview }) => {
               // не теряет SPA (список ассистентов не перезапрашивается, нет
               // мигания Spinner'ом) и проверяется без мока window.location.
               if (started && !readTrial()) onTrialGone('');
+              // Текст остался в поле пробы — копия для кабинета не нужна,
+              // иначе после входа он всплыл бы второй раз, уже отправленным.
+              if (draftForLogin.current) {
+                forgetPendingDraft();
+                draftForLogin.current = false;
+              }
               setShowLogin(false);
             }}
             className="absolute left-4 top-4 z-20 text-sm font-medium text-forest-800 hover:underline"

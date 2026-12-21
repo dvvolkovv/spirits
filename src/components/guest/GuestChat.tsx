@@ -43,6 +43,8 @@ export interface GuestChatProps {
    * не зовётся вовсе: компонента к этому моменту уже размонтирована.
    */
   onBusyChange?: (busy: boolean) => void;
+  /** Текст в поле ввода — родителю, чтобы недописанный вопрос пережил вход. */
+  onInputChange?: (text: string) => void;
 }
 
 type Wall = 'limit' | 'closed';
@@ -266,6 +268,7 @@ const GuestChat: React.FC<GuestChatProps> = (props) => {
   const setInput = (value: string): void => {
     inputRef.current = value;
     setInputState(value);
+    props.onInputChange?.(value);
   };
   const [sending, setSending] = useState(false);
   const [wall, setWall] = useState<Wall | null>(props.initialLeft === 0 ? 'limit' : null);
