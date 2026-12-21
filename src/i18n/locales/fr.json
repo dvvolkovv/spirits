@@ -201,9 +201,12 @@
   },
   "errors": {
     "boundary_title": "Erreur d'interface",
+    "chunk_title": "La page n'a pas fini de se charger",
+    "chunk_hint": "La connexion a été interrompue et une partie de l'application n'est pas arrivée. Recharger la page suffit généralement.",
     "details": "Détails",
     "retry": "Réessayer",
-    "to_home": "Accueil"
+    "to_home": "Accueil",
+    "reload": "Recharger la page"
   },
   "chat": {
     "title": "Chat avec l'assistant",
