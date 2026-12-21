@@ -201,9 +201,12 @@
   },
   "errors": {
     "boundary_title": "Error en la interfaz",
+    "chunk_title": "La página no terminó de cargarse",
+    "chunk_hint": "Se interrumpió la conexión y parte de la aplicación no llegó a cargarse. Recargar la página suele bastar.",
     "details": "Más detalles",
     "retry": "Reintentar",
-    "to_home": "Ir al inicio"
+    "to_home": "Ir al inicio",
+    "reload": "Recargar la página"
   },
   "chat": {
     "title": "Chat con el asistente",

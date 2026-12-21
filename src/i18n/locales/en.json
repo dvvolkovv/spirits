@@ -200,9 +200,12 @@
   },
   "errors": {
     "boundary_title": "Interface error",
+    "chunk_title": "The page didn't finish loading",
+    "chunk_hint": "The connection dropped and part of the app never arrived. Reloading the page usually fixes it.",
     "details": "Details",
     "retry": "Retry",
-    "to_home": "Go home"
+    "to_home": "Go home",
+    "reload": "Reload page"
   },
   "chat": {
     "title": "Chat with assistant",

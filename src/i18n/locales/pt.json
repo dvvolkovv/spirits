@@ -201,9 +201,12 @@
   },
   "errors": {
     "boundary_title": "Erro na interface",
+    "chunk_title": "A página não terminou de carregar",
+    "chunk_hint": "A ligação caiu e parte da aplicação não chegou a carregar. Recarregar a página costuma resolver.",
     "details": "Detalhes",
     "retry": "Tentar novamente",
-    "to_home": "Ir para o início"
+    "to_home": "Ir para o início",
+    "reload": "Recarregar a página"
   },
   "chat": {
     "title": "Chat com o assistente",

@@ -200,9 +200,12 @@
   },
   "errors": {
     "boundary_title": "Fehler in der Oberfläche",
+    "chunk_title": "Die Seite wurde nicht vollständig geladen",
+    "chunk_hint": "Die Verbindung brach ab, und ein Teil der Anwendung kam nicht an. Ein Neuladen der Seite genügt meist.",
     "details": "Details",
     "retry": "Erneut versuchen",
-    "to_home": "Zur Startseite"
+    "to_home": "Zur Startseite",
+    "reload": "Seite neu laden"
   },
   "chat": {
     "title": "Chat mit dem Assistenten",

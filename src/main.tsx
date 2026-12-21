@@ -7,7 +7,11 @@ import { initVkPixel } from './services/vkPixel';
 import { ensureServiceWorker, maybeResubscribe } from './services/pushClient';
 import { initViewportHeightVar } from './utils/viewportHeight';
 import { initKbdDebug } from './utils/kbdDebug';
+import { initChunkReload } from './utils/chunkReload';
 
+// Раньше остального: сорвавшаяся подгрузка экрана должна лечиться сама,
+// даже если упала она в первые секунды жизни страницы.
+initChunkReload();
 initVkPixel();
 trackLandingOnce();
 initViewportHeightVar();
