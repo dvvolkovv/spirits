@@ -2282,6 +2282,7 @@
     "disconnect_error": "No se pudo desconectar. Inténtalo de nuevo.",
     "stats_title": "Campañas de los últimos {{days}} días",
     "updated_at": "Cifras actualizadas: {{when}}",
+    "stats_lag_hint": "VK cuenta las impresiones y el gasto con varias horas de retraso. Los ceros en una campaña recién iniciada no significan que no haya habido impresiones.",
     "no_data": "Aún no hay cifras: la primera descarga tarda hasta una hora tras conectar.",
     "stats_error": "No se pudieron cargar las cifras. Esto no significa que no haya datos: actualiza la página o inténtalo más tarde.",
     "no_campaigns": "Todavía no hay campañas en la cuenta.",

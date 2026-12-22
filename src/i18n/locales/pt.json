@@ -2672,6 +2672,7 @@
     "disconnect_error": "Não foi possível desligar. Tente novamente.",
     "stats_title": "Campanhas dos últimos {{days}} dias",
     "updated_at": "Números atualizados: {{when}}",
+    "stats_lag_hint": "O VK conta as exibições e o gasto com algumas horas de atraso. Zeros numa campanha recém-iniciada não significam que não houve exibições.",
     "no_data": "Ainda não há números: a primeira importação leva até uma hora após a ligação.",
     "stats_error": "Não foi possível carregar os números. Isso não significa que não existam: atualize a página ou tente mais tarde.",
     "no_campaigns": "Ainda não há campanhas na conta.",
