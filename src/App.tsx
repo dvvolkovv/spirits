@@ -14,7 +14,7 @@ import LegacyProfileRedirect from './components/LegacyProfileRedirect'; // eager
 import LegacyStudioRedirect from './components/LegacyStudioRedirect'; // eager: как и LegacyProfileRedirect — две строки
 import { ErrorBoundary } from './components/ErrorBoundary';
 import MaintenancePage from './pages/MaintenancePage';          // eager: гейт режима обслуживания (крошечный)
-import { track, trackAuthed } from './services/eventsClient';
+import { analyticsUserId, track, trackAuthed } from './services/eventsClient';
 import { apiClient } from './services/apiClient';
 import { tokenManager } from './utils/tokenManager';
 import { refreshWidget, initWidgetNavigation, onAppResume, initDeepLinks, openLauncherOnboarding } from './services/widgetClient';
@@ -108,13 +108,16 @@ const AppContent: React.FC = () => {
   // app_open: открытие приложения авторизованным юзером, раз на сессию браузера
   // (71afe7f7). С user_id → snapshot считает app_opens_7d по персонам и ratio
   // chat_sessions/app_opens (барьер discovery vs re-engagement у Mixed).
+  // id — analyticsUserId: у вошедших по почте/OAuth телефона нет, и app_open
+  // у них не уходил вовсе; дождёмся backendUserId из профиля.
+  const analyticsId = analyticsUserId(user);
   useEffect(() => {
-    if (!isAuthenticated || !user?.phone) return;
+    if (!isAuthenticated || !analyticsId) return;
     const key = 'app_open_fired';
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');
-    trackAuthed('app_open', user.phone);
-  }, [isAuthenticated, user?.phone]);
+    trackAuthed('app_open', analyticsId);
+  }, [isAuthenticated, analyticsId]);
 
   // Fire a referral_click once per session when someone lands via ?ref=<slug>
   // (feeds snapshot.referral.referral_clicks_7d).

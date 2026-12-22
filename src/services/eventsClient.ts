@@ -107,6 +107,14 @@ export const track = (name: string, props: Record<string, unknown> = {}): void =
   }
 };
 
+// user_id для trackAuthed — внутренний id аккаунта: backendUserId из профиля
+// (номер у телефонных, UUID у вошедших по почте/OAuth), пока профиль не
+// загрузился — номер. Раньше слали только user.phone, и у вошедших по почте,
+// Google, Яндексу событий не было вовсе (22.12.2026).
+export const analyticsUserId = (
+  user: { backendUserId?: string; phone?: string } | null | undefined,
+): string | null => user?.backendUserId || user?.phone || null;
+
 // Трекинг события ОТ ИМЕНИ авторизованного юзера (с user_id). Обычный track()
 // шлёт анонимно (user_id=null) — для метрик по персонам/юзерам нужен userId
 // (эндпоинт events/track принимает body.userId). Используется для app_open (71afe7f7).

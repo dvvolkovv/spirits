@@ -44,7 +44,7 @@ import { refreshWidget } from '../../services/widgetClient';
 import { useVideoJobs } from '../video/useVideoJobs';
 import VideoJobCard from '../video/VideoJobCard';
 import { InlineCalendarProposals } from '../calendar/InlineCalendarProposals';
-import { trackAuthed } from '../../services/eventsClient';
+import { analyticsUserId, trackAuthed } from '../../services/eventsClient';
 import { getRoleForAssistant } from './assistantRole';
 import { formatTokensCompact } from '../../utils/formatters';
 import { attachmentTurnText, dropEmptyAssistantMessages, selectNewPolledMessages } from './historyMerge';
@@ -464,11 +464,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   // поэтому userPhoneRef.current всегда свежий на момент клика, а
   // useCallback с пустыми зависимостями — стабильная ссылка на функцию,
   // которой эта свежесть и не требуется добывать через identity.
-  const userPhoneRef = useRef(user?.phone);
-  userPhoneRef.current = user?.phone;
+  // Не телефон, а analyticsUserId: у вошедших по почте/OAuth телефона нет, и
+  // их события молчали бы всегда. Ref — один на все события ниже: свежий на
+  // момент клика в любом замыкании.
+  const analyticsIdRef = useRef(analyticsUserId(user));
+  analyticsIdRef.current = analyticsUserId(user);
   const trackFeedImageDownload = useCallback(() => {
-    const phone = userPhoneRef.current;
-    if (phone) trackAuthed('chat_files_download', phone, { kind: 'image', from: 'feed' });
+    const id = analyticsIdRef.current;
+    if (id) trackAuthed('chat_files_download', id, { kind: 'image', from: 'feed' });
   }, []);
 
   const markdownComponents = useMemo(() => ({
@@ -907,12 +910,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   // monitoring/product/chat-files-stats.ts). Шлём так же, как file_pick.
   const openFilesPanel = (entry: 'header' | 'menu') => {
     setShowFilesPanel(true);
-    if (user?.phone && selectedAssistant) {
-      trackAuthed('chat_files_panel_open', user.phone, { assistantId: selectedAssistant.id, entry });
+    if (analyticsIdRef.current && selectedAssistant) {
+      trackAuthed('chat_files_panel_open', analyticsIdRef.current, { assistantId: selectedAssistant.id, entry });
     }
   };
   const trackFilesDownload = (kind: ChatFileKind, from: 'list' | 'viewer' | 'grid') => {
-    if (user?.phone) trackAuthed('chat_files_download', user.phone, { kind, from });
+    if (analyticsIdRef.current) trackAuthed('chat_files_download', analyticsIdRef.current, { kind, from });
   };
 
   useEffect(() => {
@@ -2134,7 +2137,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       // Точка поставлена — в статистику: решение «выключения нет» проверяем
       // цифрами. До проверки ассистента: точка стоит, даже если человек уже
       // ушёл к другому.
-      if (user?.phone) trackAuthed('chat_fresh_start', user.phone, { assistantId });
+      if (analyticsIdRef.current) trackAuthed('chat_fresh_start', analyticsIdRef.current, { assistantId });
       if (selectedAssistantRef.current?.id !== assistantId) return;
       // Без запасной даты клиента: если бэк точку не вернул, её подхватит опрос.
       // Только вперёд: опрос мог уже принести точку новее (с другого устройства).
@@ -2469,7 +2472,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
     // Диагностика «выбрал файл, но не грузится»: хлебные крошки по шагам,
     // чтобы по events видеть, где именно обрывается флоу у конкретного юзера.
-    if (user?.phone) trackAuthed('file_pick', user.phone, {
+    if (analyticsIdRef.current) trackAuthed('file_pick', analyticsIdRef.current, {
       count: picked.length,
       name: picked.map(f => f.name).join(', ').slice(0, 200),
       size: picked.reduce((sum, f) => sum + f.size, 0),
@@ -2579,7 +2582,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         }),
         { duration: 7000 },
       );
-      if (user?.phone) trackAuthed('file_upload_rejected_size', user.phone, {
+      if (analyticsIdRef.current) trackAuthed('file_upload_rejected_size', analyticsIdRef.current, {
         count: files.length,
         size: bytes,
         assistant_id: selectedAssistant?.id,
@@ -2603,7 +2606,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     };
     setMessages(prev => [...prev, userMessage]);
 
-    if (user?.phone) trackAuthed('file_upload_start', user.phone, {
+    if (analyticsIdRef.current) trackAuthed('file_upload_start', analyticsIdRef.current, {
       count: files.length,
       name: files.map(f => f.name).join(', ').slice(0, 200),
       size: files.reduce((sum, f) => sum + f.size, 0),
@@ -2740,7 +2743,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         setShowTokenPackages(true);
       }
     } catch (error) {
-      if (user?.phone) trackAuthed('file_upload_error', user.phone, { count: files.length, name: files.map(f => f.name).join(', ').slice(0, 200), error: error instanceof Error ? error.message : String(error), assistant_id: selectedAssistant?.id });
+      if (analyticsIdRef.current) trackAuthed('file_upload_error', analyticsIdRef.current, { count: files.length, name: files.map(f => f.name).join(', ').slice(0, 200), error: error instanceof Error ? error.message : String(error), assistant_id: selectedAssistant?.id });
       // Свою внятную причину (превышен размер) показываем как есть. Общая
       // заглушка остаётся только для того, чего мы объяснить не можем.
       const errMsg: Message = {
@@ -3824,7 +3827,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             <div className="flex gap-2">
               <button
                 onClick={() => {
-                  if (user?.phone && pendingFiles.length) trackAuthed('file_task_cancel', user.phone, { count: pendingFiles.length, name: pendingFiles.map(f => f.name).join(', ').slice(0, 200), assistant_id: selectedAssistant?.id });
+                  if (analyticsIdRef.current && pendingFiles.length) trackAuthed('file_task_cancel', analyticsIdRef.current, { count: pendingFiles.length, name: pendingFiles.map(f => f.name).join(', ').slice(0, 200), assistant_id: selectedAssistant?.id });
                   setShowFileTaskModal(false); setPendingFiles([]); setFileTaskInput('');
                 }}
                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50"
