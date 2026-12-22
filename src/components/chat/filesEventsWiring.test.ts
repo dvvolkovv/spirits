@@ -65,8 +65,10 @@ describe('события панели «Медиа и файлы»', () => {
   // рендера — скачивания из ленты молчали бы весь первый сеанс. Ref
   // обновляется на каждый рендер независимо от памятки — его .current
   // всегда свежий на момент клика, а не на момент создания замыкания.
-  it('trackFeedImageDownload — useCallback с пустыми зависимостями, телефон из ref (не из user напрямую)', () => {
-    expect(SRC).toMatch(/const userPhoneRef = useRef\(user\?\.phone\);\s*\n\s*userPhoneRef\.current = user\?\.phone;/);
+  // С 22.12.2026 в ref лежит не телефон, а analyticsUserId(user): у вошедших
+  // по почте/OAuth телефона нет вовсе, и события молчали бы всегда.
+  it('trackFeedImageDownload — useCallback с пустыми зависимостями, id из ref (не из user напрямую)', () => {
+    expect(SRC).toMatch(/const analyticsIdRef = useRef\(analyticsUserId\(user\)\);\s*\n\s*analyticsIdRef\.current = analyticsUserId\(user\);/);
     expect(SRC).toMatch(/const trackFeedImageDownload = useCallback\(\(\) => \{[\s\S]*?\}, \[\]\);/);
   });
 });
