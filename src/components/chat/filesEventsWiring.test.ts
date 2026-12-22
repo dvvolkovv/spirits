@@ -33,13 +33,13 @@ describe('события панели «Медиа и файлы»', () => {
   it('openFilesPanel открывает панель и шлёт chat_files_panel_open', () => {
     const b = body("const openFilesPanel = (entry: 'header' | 'menu') => {");
     expect(b).toContain('setShowFilesPanel(true)');
-    expect(b).toMatch(/trackAuthed\('chat_files_panel_open', user\.phone, \{ assistantId: selectedAssistant\.id, entry \}\)/);
+    expect(b).toMatch(/trackAuthed\('chat_files_panel_open', analyticsIdRef\.current, \{ assistantId: selectedAssistant\.id, entry \}\)/);
   });
 
   // grid — «Скачать» под плиткой загрузки без превью в сетке «Медиа».
   it('скачивание из панели шлёт chat_files_download', () => {
     const b = body("const trackFilesDownload = (kind: ChatFileKind, from: 'list' | 'viewer' | 'grid') => {");
-    expect(b).toContain("trackAuthed('chat_files_download', user.phone, { kind, from })");
+    expect(b).toContain("trackAuthed('chat_files_download', analyticsIdRef.current, { kind, from })");
     expect(SRC).toContain('onDownload={trackFilesDownload}');
   });
 
@@ -49,8 +49,8 @@ describe('события панели «Медиа и файлы»', () => {
   // админке считает по kind и включает оба источника вместе, не разделяя их.
   it('скачивание картинки-вложения в ленте шлёт chat_files_download с from: feed', () => {
     const b = body('const trackFeedImageDownload = useCallback(() => {');
-    expect(b).toContain('userPhoneRef.current');
-    expect(b).toContain("trackAuthed('chat_files_download', phone, { kind: 'image', from: 'feed' })");
+    expect(b).toContain('analyticsIdRef.current');
+    expect(b).toContain("trackAuthed('chat_files_download', id, { kind: 'image', from: 'feed' })");
     expect(SRC).toContain('onDownload={trackFeedImageDownload}');
   });
 

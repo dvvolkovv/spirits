@@ -152,7 +152,7 @@ describe('«Чистый лист» — точка отсчёта (провод�
 
   it('поставленная точка — событие chat_fresh_start: решение «выключения нет» проверяем цифрами', () => {
     const b = startFresh();
-    const track = b.indexOf("if (user?.phone) trackAuthed('chat_fresh_start', user.phone, { assistantId });");
+    const track = b.indexOf("if (analyticsIdRef.current) trackAuthed('chat_fresh_start', analyticsIdRef.current, { assistantId });");
     expect(track).toBeGreaterThan(-1);
     // Только после ответа 200: отказ и сбой точкой не считаются.
     expect(track).toBeGreaterThan(b.indexOf('if (!response.ok) throw'));
