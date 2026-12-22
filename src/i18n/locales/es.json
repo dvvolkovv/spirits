@@ -1590,10 +1590,16 @@
       "label": "Correo electrónico",
       "submit": "Recibir enlace de acceso",
       "sentTitle": "Revisa tu correo",
-      "sentBody": "Hemos enviado un enlace de acceso a",
+      "sentBody": "Hemos enviado un enlace y un código de acceso a",
       "tempmailBlocked": "Usa un correo permanente",
       "rateLimit": "Demasiadas solicitudes, espera un minuto",
-      "requestError": "No se pudo enviar el enlace"
+      "requestError": "No se pudo enviar el enlace",
+      "codeLabel": "Código del correo",
+      "codeHint": "¿Se abrió el correo en otro navegador o en otro dispositivo? Introduce el código aquí para entrar en esta pestaña.",
+      "codeSubmit": "Entrar",
+      "codeWrong": "El código no ha funcionado: revísalo o solicita un nuevo correo",
+      "codeTooMany": "Demasiados intentos: solicita un nuevo correo",
+      "codeError": "No se pudo comprobar el código, inténtalo de nuevo"
     },
     "oauth": {
       "google": "Iniciar sesión con Google",

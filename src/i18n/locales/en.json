@@ -2015,10 +2015,16 @@
       "label": "Email address",
       "submit": "Get login link",
       "sentTitle": "Check your inbox",
-      "sentBody": "We sent a login link to",
+      "sentBody": "We sent a login link and code to",
       "tempmailBlocked": "Please use a permanent email",
       "rateLimit": "Too many requests, wait a minute",
-      "requestError": "Failed to send link"
+      "requestError": "Failed to send link",
+      "codeLabel": "Code from the email",
+      "codeHint": "Opened the email in another browser or on another device? Enter the code here to sign in in this tab.",
+      "codeSubmit": "Sign in",
+      "codeWrong": "That code didn't work — check it or request a new email",
+      "codeTooMany": "Too many attempts — request a new email",
+      "codeError": "Couldn't check the code, try again"
     },
     "oauth": {
       "google": "Continue with Google",

@@ -1980,10 +1980,16 @@
       "label": "Endereço de e-mail",
       "submit": "Receber link de acesso",
       "sentTitle": "Vê o teu e-mail",
-      "sentBody": "Enviámos um link de acesso para",
+      "sentBody": "Enviámos um link e um código de acesso para",
       "tempmailBlocked": "Usa um e-mail permanente",
       "rateLimit": "Demasiados pedidos, espera um minuto",
-      "requestError": "Não foi possível enviar o link"
+      "requestError": "Não foi possível enviar o link",
+      "codeLabel": "Código do e-mail",
+      "codeHint": "Abriste o e-mail noutro navegador ou noutro dispositivo? Introduz o código aqui para entrares neste separador.",
+      "codeSubmit": "Entrar",
+      "codeWrong": "O código não serviu — verifica-o ou pede um novo e-mail",
+      "codeTooMany": "Demasiadas tentativas — pede um novo e-mail",
+      "codeError": "Não foi possível verificar o código, tenta novamente"
     },
     "oauth": {
       "google": "Entrar com o Google",

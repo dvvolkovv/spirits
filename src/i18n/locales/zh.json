@@ -1576,10 +1576,16 @@
       "label": "电子邮箱",
       "submit": "获取登录链接",
       "sentTitle": "查看你的邮箱",
-      "sentBody": "我们已将登录链接发送至",
+      "sentBody": "我们已将登录链接和验证码发送至",
       "tempmailBlocked": "请使用长期有效的邮箱",
       "rateLimit": "请求过于频繁，请稍等一分钟",
-      "requestError": "链接发送失败"
+      "requestError": "链接发送失败",
+      "codeLabel": "邮件中的验证码",
+      "codeHint": "邮件在其他浏览器或其他设备上打开了？在此输入验证码，即可在当前页面登录。",
+      "codeSubmit": "登录",
+      "codeWrong": "验证码不正确，请检查或重新获取邮件",
+      "codeTooMany": "尝试次数过多，请重新获取邮件",
+      "codeError": "无法验证验证码，请重试"
     },
     "oauth": {
       "google": "通过Google登录",

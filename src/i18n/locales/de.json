@@ -1583,10 +1583,16 @@
       "label": "E-Mail-Adresse",
       "submit": "Login-Link anfordern",
       "sentTitle": "Prüf dein Postfach",
-      "sentBody": "Wir haben einen Login-Link gesendet an",
+      "sentBody": "Wir haben einen Login-Link und einen Code gesendet an",
       "tempmailBlocked": "Nutze eine dauerhafte E-Mail-Adresse",
       "rateLimit": "Zu viele Anfragen, warte eine Minute",
-      "requestError": "Link konnte nicht gesendet werden"
+      "requestError": "Link konnte nicht gesendet werden",
+      "codeLabel": "Code aus der E-Mail",
+      "codeHint": "E-Mail in einem anderen Browser oder auf einem anderen Gerät geöffnet? Gib den Code hier ein, um dich in diesem Tab anzumelden.",
+      "codeSubmit": "Anmelden",
+      "codeWrong": "Der Code passt nicht – prüf ihn oder fordere eine neue E-Mail an",
+      "codeTooMany": "Zu viele Versuche – fordere eine neue E-Mail an",
+      "codeError": "Der Code konnte nicht geprüft werden, versuch es noch einmal"
     },
     "oauth": {
       "google": "Mit Google anmelden",

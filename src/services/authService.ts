@@ -16,6 +16,12 @@ const BASE_URL = import.meta.env.VITE_BACKEND_URL || '';
  */
 export const STORAGE_FULL = 'Storage unavailable';
 
+/** Итог входа по коду из письма. */
+export type EmailCodeResult =
+  | { status: 'ok'; accessToken: string }
+  | { status: 'link_required'; ticket: string; hint: string }
+  | { status: 'wrong' | 'tooMany' | 'storage' | 'error' };
+
 // Атрибуция шага регистрации: прокидываем сессию и источник (utm:vk/cpc и пр.)
 // в otp_request/otp_verified, чтобы воронка ПОСЛЕ клика по рекламе перестала
 // быть слепой (видеть, где обрывается путь: телефон-стена vs SMS vs дальше).
@@ -242,6 +248,37 @@ class AuthService {
       throw new Error((body as Record<string, unknown>)?.error as string || 'request failed');
     }
     return await resp.json();
+  }
+
+  /**
+   * Вход по коду из письма — в той же вкладке, где запрашивали письмо (ссылка
+   * часто открывается в другом браузере). Через fetch, а не apiClient: тот на
+   * 401 пытается обновить токен и уводит на экран входа, а 401 здесь — просто
+   * «код не подошёл».
+   */
+  async verifyEmailCode(email: string, code: string): Promise<EmailCodeResult> {
+    try {
+      const response = await fetch(`${BASE_URL}/webhook/auth/email/verify-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, code }),
+      });
+      const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+      if (response.status === 409 && data.error === 'link_required') {
+        return { status: 'link_required', ticket: String(data.linkTicket || ''), hint: String(data.phoneHint || '') };
+      }
+      if (response.status === 401) return { status: data.error === 'too_many_attempts' ? 'tooMany' : 'wrong' };
+      if (response.status === 400) return { status: 'wrong' };
+      const access = data['access-token'];
+      const refresh = data['refresh-token'];
+      if (!response.ok || typeof access !== 'string' || typeof refresh !== 'string') return { status: 'error' };
+      // Код уже погашен сервером — «неверный» тут сказать нельзя (как у SMS).
+      if (!tokenManager.saveTokens(access, refresh)) return { status: 'storage' };
+      if (data['is-new-user']) vkReachGoal('registration');
+      return { status: 'ok', accessToken: access };
+    } catch {
+      return { status: 'error' };
+    }
   }
 
   async oauthInit(provider: OAuthProviderId, intent: 'login' | 'link' = 'login'): Promise<{ authorizeUrl: string }> {

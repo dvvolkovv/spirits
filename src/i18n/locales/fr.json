@@ -1590,10 +1590,16 @@
       "label": "Adresse e-mail",
       "submit": "Recevoir le lien de connexion",
       "sentTitle": "Vérifie ta boîte mail",
-      "sentBody": "Nous avons envoyé un lien de connexion à",
+      "sentBody": "Nous avons envoyé un lien et un code de connexion à",
       "tempmailBlocked": "Utilise une adresse e-mail permanente",
       "rateLimit": "Trop de demandes, attends une minute",
-      "requestError": "Échec de l'envoi du lien"
+      "requestError": "Échec de l'envoi du lien",
+      "codeLabel": "Code reçu par e-mail",
+      "codeHint": "L'e-mail s'est ouvert dans un autre navigateur ou sur un autre appareil ? Saisis le code ici pour te connecter dans cet onglet.",
+      "codeSubmit": "Se connecter",
+      "codeWrong": "Ce code ne fonctionne pas — vérifie-le ou demande un nouvel e-mail",
+      "codeTooMany": "Trop de tentatives — demande un nouvel e-mail",
+      "codeError": "Impossible de vérifier le code, réessaie"
     },
     "oauth": {
       "google": "Se connecter avec Google",
