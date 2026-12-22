@@ -130,6 +130,24 @@ describe('раздел «Реклама»: подключён', () => {
     expect(api.get).toHaveBeenCalledWith('/webhook/vk-ads/dashboard?windowDays=30');
   });
 
+  it('у включённой кампании рядом с цифрами стоит предупреждение: VK считает с опозданием', async () => {
+    // Статистика VK запаздывает на ЧАСЫ (проверено живыми запусками 21.12.2026):
+    // нули у свежей кампании — «VK ещё не посчитал», а не «показов не было».
+    const c = render();
+    await settle();
+    expect(visibleText(c)).toContain(tRu('ads.stats_lag_hint'));
+  });
+
+  it('все кампании на паузе — предупреждения нет: цифры уже досчитаны', async () => {
+    api.get.mockImplementation(async (url: string) =>
+      url.includes('dashboard')
+        ? ok({ ...dashboard, campaigns: [{ ...dashboard.campaigns[0], state: 'paused' }] })
+        : ok(connected));
+    const c = render();
+    await settle();
+    expect(visibleText(c)).not.toContain(tRu('ads.stats_lag_hint'));
+  });
+
   it('последняя проверка не удалась — причина словами, без свободного текста', async () => {
     api.get.mockImplementation(async (url: string) =>
       url.includes('dashboard') ? ok(dashboard) : ok({ ...connected, lastReason: 'no_rights' }));

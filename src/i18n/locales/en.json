@@ -2699,6 +2699,7 @@
     "disconnect_error": "Could not disconnect. Please try again.",
     "stats_title": "Campaigns for the last {{days}} days",
     "updated_at": "Numbers updated: {{when}}",
+    "stats_lag_hint": "VK counts impressions and spend with a delay of several hours. Zeros on a campaign you have just started do not mean there were no impressions.",
     "no_data": "No numbers yet — the first import takes up to an hour after connecting.",
     "stats_error": "Could not load the numbers. That does not mean there are none: refresh the page or try again later.",
     "no_campaigns": "There are no campaigns in the account yet.",

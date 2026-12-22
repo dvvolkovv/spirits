@@ -2267,6 +2267,7 @@
     "disconnect_error": "Trennen nicht möglich. Bitte versuche es erneut.",
     "stats_title": "Kampagnen der letzten {{days}} Tage",
     "updated_at": "Zahlen aktualisiert: {{when}}",
+    "stats_lag_hint": "VK zählt Einblendungen und Ausgaben mit mehreren Stunden Verzögerung. Nullen bei einer gerade gestarteten Kampagne bedeuten nicht, dass es keine Einblendungen gab.",
     "no_data": "Noch keine Zahlen – der erste Abruf dauert nach dem Verbinden bis zu einer Stunde.",
     "stats_error": "Die Zahlen konnten nicht geladen werden. Das heißt nicht, dass es keine gibt: Lade die Seite neu oder versuche es später erneut.",
     "no_campaigns": "Im Konto gibt es noch keine Kampagnen.",

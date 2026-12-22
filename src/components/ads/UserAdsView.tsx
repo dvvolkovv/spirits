@@ -291,6 +291,10 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
     );
   } else {
     const noData = !dash || (dash.updatedAt === null && dash.campaigns.length === 0 && dash.unassignedBanners.length === 0);
+    // Статистика VK запаздывает на ЧАСЫ (проверено живыми запусками 21.12.2026):
+    // нули у включённой кампании значат «VK ещё не посчитал», а не «показов не
+    // было». У погашенных кампаний цифры уже досчитаны — предупреждать не о чем.
+    const anyLive = !!dash?.campaigns.some((c) => c.state === 'delivering' || c.state === 'active_idle');
     const cols = [t('ads.shows'), t('ads.clicks'), t('ads.ctr'), t('ads.cpc'), t('ads.spent')];
     body = (
       <>
@@ -365,8 +369,9 @@ const UserAdsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => 
         <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6">
           <h2 className="font-semibold text-gray-900 mb-1">{t('ads.stats_title', { days: WINDOW_DAYS })}</h2>
           {dash?.updatedAt && (
-            <div className="text-xs text-gray-500 mb-3">{t('ads.updated_at', { when: when(dash.updatedAt) })}</div>
+            <div className="text-xs text-gray-500 mb-1">{t('ads.updated_at', { when: when(dash.updatedAt) })}</div>
           )}
+          {anyLive && <div className="text-xs text-gray-600 mb-3">{t('ads.stats_lag_hint')}</div>}
           {dashFailed ? (
             <p role="alert" className="text-sm text-red-700">{t('ads.stats_error')}</p>
           ) : noData || !dash ? (

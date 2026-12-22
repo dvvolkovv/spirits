@@ -2276,6 +2276,7 @@
     "disconnect_error": "Impossible de déconnecter. Veuillez réessayer.",
     "stats_title": "Campagnes des {{days}} derniers jours",
     "updated_at": "Chiffres mis à jour : {{when}}",
+    "stats_lag_hint": "VK compte les affichages et les dépenses avec plusieurs heures de retard. Des zéros sur une campagne tout juste lancée ne signifient pas qu’il n’y a pas eu d’affichages.",
     "no_data": "Pas encore de chiffres : la première importation prend jusqu’à une heure après la connexion.",
     "stats_error": "Impossible de charger les chiffres. Cela ne signifie pas qu’il n’y en a pas : actualisez la page ou réessayez plus tard.",
     "no_campaigns": "Il n’y a pas encore de campagnes dans le compte.",
