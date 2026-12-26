@@ -9,12 +9,19 @@ vi.mock('react-i18next', async () => {
 });
 
 describe('пометка канала сообщения', () => {
-  it('из Telegram — «из Telegram»', () => {
+  // Разделитель — тот же «•», что между временем и токенами: без него подвал
+  // ответа читался «12:30 • 3 450 токенов из Telegram», будто токены списаны
+  // из Telegram.
+  it('из Telegram — «• из Telegram», с разделителем', () => {
     const { container } = mount(<ChannelBadge channel="telegram" />);
-    expect(visibleText(container)).toBe('из Telegram');
+    expect(visibleText(container)).toBe('• из Telegram');
   });
-  it('веб — ничего', () => {
+  it('веб — ничего, и лишнего разделителя тоже', () => {
     const { container } = mount(<ChannelBadge />);
+    expect(visibleText(container)).toBe('');
+  });
+  it('веб из истории (бэк шлёт channel: null) — ничего', () => {
+    const { container } = mount(<ChannelBadge channel={null} />);
     expect(visibleText(container)).toBe('');
   });
 });

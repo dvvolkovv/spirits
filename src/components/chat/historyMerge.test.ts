@@ -75,6 +75,36 @@ describe('selectNewPolledMessages', () => {
 
     expect(selectNewPolledMessages(local, polled)).toEqual([]);
   });
+
+  // Личка с ботом и веб-чат — один разговор. Реплика из Telegram не может быть
+  // копией локального пузыря веба, и сверка по тексту отбросила бы повторное
+  // «да» до перезагрузки страницы.
+  it('реплика из Telegram с тем же текстом, что недавний локальный пузырь, — попадает', () => {
+    const local = [
+      { id: 'loc-1', type: 'user', content: 'да', timestamp: T0 },
+      { id: 'loc-2', type: 'assistant', content: 'Записал', timestamp: T1 },
+    ];
+    const polled = [{ id: '9003', type: 'user', content: 'да', timestamp: T2, channel: 'telegram' }];
+
+    expect(selectNewPolledMessages(local, polled)).toEqual(polled);
+  });
+
+  it('веб-строка с тем же текстом — по-прежнему копия своего хода, не дублируем', () => {
+    const local = [
+      { id: 'loc-1', type: 'user', content: 'да', timestamp: T0 },
+      { id: 'loc-2', type: 'assistant', content: 'Записал', timestamp: T1 },
+    ];
+    const polled = [{ id: '9003', type: 'user', content: 'да', timestamp: T2, channel: null }];
+
+    expect(selectNewPolledMessages(local, polled)).toEqual([]);
+  });
+
+  it('реплика из Telegram, уже стоящая в ленте с тем же id, — не дублируем', () => {
+    const local = [{ id: '9003', type: 'user', content: 'да', timestamp: T0 }];
+    const polled = [{ id: '9003', type: 'user', content: 'да', timestamp: T2, channel: 'telegram' }];
+
+    expect(selectNewPolledMessages(local, polled)).toEqual([]);
+  });
 });
 
 describe('stripAttachmentLines', () => {

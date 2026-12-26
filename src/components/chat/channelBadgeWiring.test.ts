@@ -7,7 +7,8 @@ const locales = ['ru', 'en', 'es', 'de', 'fr', 'pt', 'zh'];
 
 describe('пометка «из Telegram» подключена', () => {
   it('в типе сообщения есть channel, подвал рисует ChannelBadge', () => {
-    expect(src).toMatch(/channel\?: 'telegram';/);
+    // null — так бэк отдаёт веб-строки истории.
+    expect(src).toMatch(/channel\?: 'telegram' \| null;/);
     expect(src).toMatch(/<ChannelBadge channel=\{message\.channel\} \/>/);
   });
   it.each(locales)('%s: ключ chat.from_telegram есть', (l) => {
