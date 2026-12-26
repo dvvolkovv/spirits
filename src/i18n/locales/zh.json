@@ -263,6 +263,7 @@
     "file_add_more": "继续添加",
     "file_limit": "一次最多只能添加{{max}}个文件，多余的未被添加。",
     "tokens_suffix": "代币",
+    "from_telegram": "来自 Telegram",
     "switched_to": "已切换到{{name}}",
     "assistant_role_coach": "教练",
     "assistant_role_psych": "价值观探索",

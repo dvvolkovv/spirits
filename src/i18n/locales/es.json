@@ -266,6 +266,7 @@
     "file_add_more": "Añadir más",
     "file_limit": "Puedes adjuntar como máximo {{max}} archivos a la vez; el resto no se ha añadido.",
     "tokens_suffix": "tokens",
+    "from_telegram": "desde Telegram",
     "switched_to": "Has cambiado a {{name}}",
     "assistant_role_coach": "Coach",
     "assistant_role_psych": "Exploración de valores",

@@ -269,6 +269,7 @@
     "file_add_more": "Добавить ещё",
     "file_limit": "Можно приложить не больше {{max}} файлов за раз — лишние не добавлены.",
     "tokens_suffix": "токенов",
+    "from_telegram": "из Telegram",
     "switched_to": "Переключено на {{name}}",
     "assistant_role_coach": "Коуч",
     "assistant_role_psych": "Ценности",

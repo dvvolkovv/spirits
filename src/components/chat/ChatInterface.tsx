@@ -70,6 +70,7 @@ import { createChunkDecoder } from '../../utils/streamDecoder';
 import ChatImageAttachment from './ChatImageAttachment';
 import { imageAttachmentPreview } from './attachmentPreview';
 import { ContextResetDivider } from './ContextResetDivider';
+import { ChannelBadge } from './ChannelBadge';
 import { parseContextResetAt, resetDividerIndex, mergePolledReset, markFromHistory, markAfterClear, type ResetMark } from './contextReset';
 import { redrawTargetId } from './redraw';
 import { withAbortTimeout } from '../../utils/abortTimeout';
@@ -100,6 +101,8 @@ interface Message {
   /** Шаги работы ассистента в этом ходе (turnActivity.ts). Только в памяти:
    *  из истории сообщение приходит без них. */
   activity?: ActivitySummary;
+  /** Канал строки ленты: 'telegram' — из лички с ботом (тот же разговор). Нет — веб. */
+  channel?: 'telegram';
 }
 
 interface ChatInterfaceProps {
@@ -3482,6 +3485,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                     <span className="ml-2 text-gray-400">• {message.tokensUsed.toLocaleString()} {t('chat.tokens_suffix')}</span>
                   ) : null}
                 </span>
+                <ChannelBadge channel={message.channel} />
                 {/* Копировать весь ответ целиком (из отзыва: оффер не копировался) */}
                 {message.type === 'assistant' && !message.isStreaming && message.content && (
                   <button

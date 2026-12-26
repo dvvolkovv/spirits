@@ -265,6 +265,7 @@
     "file_add_more": "Weitere hinzufügen",
     "file_limit": "Du kannst maximal {{max}} Dateien auf einmal anhängen — weitere wurden nicht hinzugefügt.",
     "tokens_suffix": "Tokens",
+    "from_telegram": "aus Telegram",
     "switched_to": "Gewechselt zu {{name}}",
     "assistant_role_coach": "Coach",
     "assistant_role_psych": "Werte-Erkundung",

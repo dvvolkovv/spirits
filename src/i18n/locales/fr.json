@@ -266,6 +266,7 @@
     "file_add_more": "Ajouter",
     "file_limit": "Maximum {{max}} fichiers à la fois — les fichiers en trop n'ont pas été ajoutés.",
     "tokens_suffix": "jetons",
+    "from_telegram": "depuis Telegram",
     "switched_to": "Basculé sur {{name}}",
     "assistant_role_coach": "Coach",
     "assistant_role_psych": "Exploration des valeurs",
