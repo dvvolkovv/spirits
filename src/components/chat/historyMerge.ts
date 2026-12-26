@@ -18,6 +18,8 @@ export interface PolledMessage {
   sender_type?: string;
   content?: string;
   timestamp: Date | string;
+  /** 'telegram' — реплика из лички с ботом; null или нет поля — веб. */
+  channel?: string | null;
 }
 
 // Сколько последних локальных сообщений сравниваем по тексту. Больше и не
@@ -102,6 +104,11 @@ export function selectNewPolledMessages<T extends PolledMessage>(local: LocalMes
     if (Number.isNaN(t)) return false;
     if (m.id != null && existingIds.has(String(m.id))) return false;
     if (t <= lastLocalTime) return false;
+    // Сверка по тексту ловит копию СВОЕГО хода веба, у которой локальный пузырь
+    // ещё без серверного id. У реплики из лички Telegram такого пузыря быть не
+    // может: тот же текст значит новое сообщение (второе «да»), а не копию.
+    // Повтор уже показанной строки отсекают id и время выше.
+    if (m.channel === 'telegram') return true;
     const content = stripAttachmentLines(typeof m.content === 'string' ? m.content : '');
     if (content && localContentByRole.get(roleOf(m))?.has(content)) return false;
     return true;

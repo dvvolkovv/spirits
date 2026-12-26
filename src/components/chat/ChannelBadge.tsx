@@ -8,9 +8,13 @@ import { useTranslation } from 'react-i18next';
  * Цвет не задан нарочно — берётся у подвала пузыря: из Telegram приходят и
  * реплики человека, а на бирюзовом пузыре (bg-forest-600) серый текст почти
  * не виден.
+ *
+ * Разделитель «•» — часть пометки, как у счётчика токенов: без него подвал
+ * ответа читался «12:30 • 3 450 токенов из Telegram», будто токены списаны из
+ * Telegram. Нет пометки — нет и разделителя.
  */
-export function ChannelBadge({ channel }: { channel?: string }) {
+export function ChannelBadge({ channel }: { channel?: 'telegram' | null }) {
   const { t } = useTranslation();
   if (channel !== 'telegram') return null;
-  return <span>{t('chat.from_telegram')}</span>;
+  return <span>• {t('chat.from_telegram')}</span>;
 }

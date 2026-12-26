@@ -101,8 +101,9 @@ interface Message {
   /** Шаги работы ассистента в этом ходе (turnActivity.ts). Только в памяти:
    *  из истории сообщение приходит без них. */
   activity?: ActivitySummary;
-  /** Канал строки ленты: 'telegram' — из лички с ботом (тот же разговор). Нет — веб. */
-  channel?: 'telegram';
+  /** Канал строки ленты: 'telegram' — из лички с ботом (тот же разговор).
+   *  null (так бэк отдаёт веб-строки истории) или нет поля — веб. */
+  channel?: 'telegram' | null;
 }
 
 interface ChatInterfaceProps {
