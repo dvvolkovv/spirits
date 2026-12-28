@@ -30,6 +30,10 @@ interface Props {
   kind?: CalendarProposalKind;
 }
 
+// Те же границы, что у бэкенда (proposal-accept.ts): за ними правка не принимается.
+const MIN_DURATION_MIN = 5;
+const MAX_DURATION_MIN = 1440;
+
 type Status = 'idle' | 'saving' | 'added' | 'error' | 'dismissed';
 
 // Backend proposes a local wall-clock datetime with no TZ offset (e.g.
@@ -147,7 +151,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
 }) => {
   const [isConnected, setIsConnected] = useState(connected);
   const [kind, setKind] = useState<CalendarProposalKind>(initialKind ?? 'event');
-  const [datetime, setDatetime] = useState(event.datetime ? toDatetimeLocalValue(event.datetime) : '');
+  const [datetime, setDatetime] = useState(toDatetimeLocalValue(event.datetime ?? firstAt));
   const [durationMin, setDurationMin] = useState(event.durationMin ?? 60);
   const [status, setStatus] = useState<Status>(
     savedStatus === 'accepted' ? 'added' : savedStatus === 'dismissed' ? 'dismissed' : 'idle',
@@ -165,6 +169,17 @@ export const CalendarProposalCard: React.FC<Props> = ({
   // optional due-time hint, so an empty field never blocks "Добавить".
   const canAdd = !isTask ? datetime.length > 0 : true;
 
+  // Записал кто-то раньше (вторая вкладка, потерянный ответ): правки этой
+  // карточки не применены, поэтому показываем то, что записано на самом деле.
+  const showRecorded = (r: any) => {
+    if (r.event) {
+      setDatetime(toDatetimeLocalValue(r.event.datetime ?? r.event.dates?.[0]));
+      setDurationMin(r.event.durationMin ?? 60);
+    }
+    if (r.kind) setKind(r.kind);
+    setStatus('added');
+  };
+
   // Один путь для события, дела и серии: бэкенд переводит предложение в «принято»
   // и записывает только один раз — вторая вкладка и перезагрузка дубля не дают.
   const handleAdd = async () => {
@@ -175,7 +190,11 @@ export const CalendarProposalCard: React.FC<Props> = ({
     if (!isSeries) {
       // null — человек стёр необязательное время у дела.
       edits.datetime = datetime ? withSeconds(datetime) : null;
-      if (!isTask) edits.durationMin = durationMin;
+      if (!isTask) {
+        const minutes = Math.min(MAX_DURATION_MIN, Math.max(MIN_DURATION_MIN, durationMin));
+        setDurationMin(minutes);
+        edits.durationMin = minutes;
+      }
     }
     let r: any;
     try {
@@ -189,7 +208,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
         setStatus('added');
         break;
       case 'already_accepted':
-        setStatus('added');
+        showRecorded(r);
         break;
       case 'already_dismissed':
         setStatus('dismissed');
@@ -201,10 +220,12 @@ export const CalendarProposalCard: React.FC<Props> = ({
   };
 
   // Карточку убираем сразу: ждать сеть, чтобы скрыть ненужное, незачем. Не
-  // дошло — после перезагрузки карточка вернётся, и её отклонят ещё раз.
-  const handleDismiss = () => {
+  // дошло — после перезагрузки карточка вернётся, и её отклонят ещё раз. А если
+  // событие уже записано, возвращаем её с «Добавлено»: прятать его нельзя.
+  const handleDismiss = async () => {
     setStatus('dismissed');
-    Promise.resolve(apiPost(`/webhook/calendar/proposals/${id}/dismiss`, {})).catch(() => undefined);
+    const r = await Promise.resolve(apiPost(`/webhook/calendar/proposals/${id}/dismiss`, {})).catch(() => null);
+    if (r?.outcome === 'already_accepted') showRecorded(r);
   };
 
   // Короткая сводка «когда» для карточки без подключённого календаря: там нет
@@ -346,7 +367,8 @@ export const CalendarProposalCard: React.FC<Props> = ({
                 <label className="block text-xs font-medium text-gray-600 mb-1">Длительность (мин)</label>
                 <input
                   type="number"
-                  min={5}
+                  min={MIN_DURATION_MIN}
+                  max={MAX_DURATION_MIN}
                   step={5}
                   value={durationMin}
                   onChange={(e) => setDurationMin(parseInt(e.target.value, 10) || 60)}

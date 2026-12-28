@@ -31,8 +31,9 @@ import i18n from 'i18next';
 import { apiClient } from '../services/apiClient';
 import { applyTelegramTheme, readyAndExpand, isInsideTelegram, getTelegramLanguage } from './telegram';
 import { tmaLogin, TmaLoginResult } from './tmaAuth';
-import { getJson } from './api';
-import { resolveTmaLanguage, extractProfileLanguage } from './tmaLanguage';
+import { getJson, postJson } from './api';
+import { resolveTmaLanguage, extractProfileLanguage, extractProfileTimezone } from './tmaLanguage';
+import { syncTimezone } from '../utils/syncTimezone';
 
 export type BootState = 'authenticated' | 'needsChoice' | 'outside' | 'retry';
 
@@ -53,6 +54,8 @@ export interface BootDeps {
   getProfile: () => Promise<unknown>;
   getTelegramLanguage: () => string | null;
   changeLanguage: (lang: string) => Promise<unknown>;
+  /** Пояс устройства — в профиль, если там пусто: по нему бэкенд считает время событий. */
+  syncTimezone: (profileTimezone: string | null) => void;
 }
 
 const defaultDeps: BootDeps = {
@@ -64,6 +67,7 @@ const defaultDeps: BootDeps = {
   getProfile: () => getJson('/webhook/profile'),
   getTelegramLanguage,
   changeLanguage: (lang) => i18n.changeLanguage(lang),
+  syncTimezone: (profileTimezone) => syncTimezone(profileTimezone, postJson),
 };
 
 export async function runBoot(deps: BootDeps = defaultDeps): Promise<BootState> {
@@ -85,6 +89,7 @@ export async function runBoot(deps: BootDeps = defaultDeps): Promise<BootState> 
   if (r.status === 'authenticated') {
     try {
       const profile = await deps.getProfile();
+      deps.syncTimezone(extractProfileTimezone(profile));
       const lang = resolveTmaLanguage({
         profileLanguage: extractProfileLanguage(profile),
         telegramLanguage: deps.getTelegramLanguage(),

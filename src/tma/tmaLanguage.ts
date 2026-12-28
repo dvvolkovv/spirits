@@ -39,8 +39,17 @@ export function resolveTmaLanguage(src: {
  * профиль extractPreferredAgent в assistantsFlow.ts.
  */
 export function extractProfileLanguage(raw: unknown): string | null {
+  return profileString(raw, 'language');
+}
+
+/** Часовой пояс (IANA) из того же ответа. */
+export function extractProfileTimezone(raw: unknown): string | null {
+  return profileString(raw, 'timezone');
+}
+
+function profileString(raw: unknown, key: 'language' | 'timezone'): string | null {
   const record = Array.isArray(raw) ? raw[0] : raw;
   const data = (record as any)?.profileJson ?? record ?? {};
-  const language = data?.profile_data?.language ?? data?.language;
-  return typeof language === 'string' && language ? language : null;
+  const value = data?.profile_data?.[key] ?? data?.[key];
+  return typeof value === 'string' && value ? value : null;
 }
