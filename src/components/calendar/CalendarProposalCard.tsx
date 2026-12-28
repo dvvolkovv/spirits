@@ -16,6 +16,8 @@ interface Props {
   timezone?: string;
   event: CalendarProposalEvent;
   connected: boolean;
+  /** Есть ли куда прислать напоминание (уведомления или Telegram). Нет поля — сервер не сказал: не обещаем. */
+  canRemind?: boolean;
   conflicts: CalendarConflict[];
   /** Number of occurrences the proposal expands to. >1 (with `event.recurrence`
    * or `event.dates` present) switches the card into read-only series mode.
@@ -33,6 +35,8 @@ interface Props {
 // Те же границы, что у бэкенда (proposal-accept.ts): за ними правка не принимается.
 const MIN_DURATION_MIN = 5;
 const MAX_DURATION_MIN = 20160;
+// calendar.types.ts бэкенда: за сколько напоминаем о встрече, которую храним сами.
+const EVENT_REMINDER_MIN = 30;
 
 type Status = 'idle' | 'saving' | 'added' | 'error' | 'dismissed';
 
@@ -142,6 +146,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
   timezone,
   event,
   connected,
+  canRemind,
   conflicts,
   occurrenceCount,
   firstAt,
@@ -159,6 +164,8 @@ export const CalendarProposalCard: React.FC<Props> = ({
   const [error, setError] = useState<string | null>(null);
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [addedInfo, setAddedInfo] = useState<{ created: number; failed: number } | null>(null);
+  // Что сервер сказал о записи: у нас ли она и напомним ли.
+  const [recorded, setRecorded] = useState<{ storedIn?: string; reminder?: boolean } | null>(null);
 
   const isSeries = (occurrenceCount ?? 1) > 1 && !!(event.recurrence || event.dates?.length);
 
@@ -205,6 +212,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
     switch (r?.outcome) {
       case 'accepted':
         setAddedInfo({ created: r.created ?? 1, failed: r.failed ?? 0 });
+        setRecorded({ storedIn: r.storedIn, reminder: r.reminder });
         setStatus('added');
         break;
       case 'already_accepted':
@@ -228,64 +236,22 @@ export const CalendarProposalCard: React.FC<Props> = ({
     if (r?.outcome === 'already_accepted') showRecorded(r);
   };
 
-  // Короткая сводка «когда» для карточки без подключённого календаря: там нет
-  // полей редактирования, но пользователь должен видеть, что именно предложено.
-  // Все строки — наивное локальное время без зоны (см. комментарий у
-  // formatDateShort), поэтому режем строку, а не гоняем через Date.
-  const seriesStart = firstAt ?? event.datetime ?? '';
-  const whenSummary = isSeries
-    ? [
-        `${formatDateShort(seriesStart)}–${formatDateShort(lastAt ?? seriesStart)}`,
-        formatTimeShort(seriesStart),
-        event.recurrence
-          ? formatRecurrence(event.recurrence)
-          : `${occurrenceCount ?? event.dates?.length ?? 0} дат`,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : seriesStart
-      ? `${formatDateShort(seriesStart)} · ${formatTimeShort(seriesStart)}`
-      : 'без срока';
-
-  if (!isConnected && status !== 'added') {
-    return (
-      <div className="my-3 max-w-md rounded-xl border border-forest-200 bg-white shadow-sm px-4 py-3">
-        <div className="flex items-start gap-3">
-          <CalendarPlus className="w-5 h-5 text-forest-600 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            {/* Содержимое предложения показываем и без подключённого календаря.
-                Раньше эта ветка выбрасывала event целиком и рисовала один и тот
-                же generic-баннер: два разных предложения в одном ответе (агент
-                вправе вызвать инструмент дважды на разные дела) выглядели как
-                продублированное сообщение. */}
-            <p className="text-sm font-semibold text-forest-900">{event.title}</p>
-            <p className="mt-0.5 text-xs text-gray-500">
-              {isTask ? 'Дело' : 'Событие'} · {whenSummary}
-            </p>
-            {event.note && <p className="mt-1 text-xs text-gray-500">{event.note}</p>}
-            <p className="mt-2 text-sm text-gray-800">Планируй время с Линкеоном — подключи календарь</p>
-            <button
-              type="button"
-              onClick={() => setShowConnectModal(true)}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-forest-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-forest-700"
-            >
-              Подключить
-            </button>
-          </div>
-        </div>
-        {showConnectModal && (
-          <ConnectCalendarModal
-            apiPost={apiPost}
-            onClose={() => setShowConnectModal(false)}
-            onConnected={() => {
-              setIsConnected(true);
-              setShowConnectModal(false);
-            }}
-          />
-        )}
-      </div>
-    );
-  }
+  // Напоминаем сами только о том, что записали у себя: подключённый календарь напомнит без нас.
+  const notificationsHint = (
+    <a href="/profile?open=notifications" className="underline hover:text-forest-700">
+      Включи уведомления
+    </a>
+  );
+  const reminderLine =
+    recorded?.reminder === false
+      ? 'Напоминание завести не получилось.'
+      : !recorded?.reminder
+        ? null
+        : canRemind === false
+          ? <>{notificationsHint}, чтобы пришло напоминание.</>
+          : isTask
+            ? 'Напомню в назначенное время.'
+            : `Напомню за ${EVENT_REMINDER_MIN} минут до начала.`;
 
   return (
     <div className="my-3 max-w-md rounded-xl border border-forest-200 bg-white shadow-sm">
@@ -399,6 +365,26 @@ export const CalendarProposalCard: React.FC<Props> = ({
               </ul>
             </div>
           ))}
+        {!isConnected && !isTask && status !== 'added' && (
+          <div className="rounded-lg bg-forest-50/60 px-3 py-2 text-xs text-gray-600">
+            Календарь не подключён: сохраню у себя
+            {canRemind ? ` и напомню за ${EVENT_REMINDER_MIN} минут до начала.` : '.'}
+            {canRemind === false && <> {notificationsHint}, чтобы пришло напоминание.</>}
+            <button
+              type="button"
+              onClick={() => setShowConnectModal(true)}
+              className="mt-1 block font-medium text-forest-700 underline hover:text-forest-800"
+            >
+              Подключить календарь
+            </button>
+          </div>
+        )}
+        {status === 'added' && (recorded?.storedIn === 'linkeon' || reminderLine) && (
+          <p className="text-xs text-gray-600">
+            {recorded?.storedIn === 'linkeon' && 'Записано в Linkeon. '}
+            {reminderLine}
+          </p>
+        )}
         {status === 'error' && error && (
           <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {error}
@@ -447,6 +433,16 @@ export const CalendarProposalCard: React.FC<Props> = ({
           </button>
         )}
       </div>
+      {showConnectModal && (
+        <ConnectCalendarModal
+          apiPost={apiPost}
+          onClose={() => setShowConnectModal(false)}
+          onConnected={() => {
+            setIsConnected(true);
+            setShowConnectModal(false);
+          }}
+        />
+      )}
     </div>
   );
 };

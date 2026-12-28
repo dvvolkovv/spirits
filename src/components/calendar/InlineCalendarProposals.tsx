@@ -17,6 +17,8 @@ import { ApiPost, CalendarProposalEvent, CalendarConflict, CalendarProposalKind 
 interface ProposalData {
   event: CalendarProposalEvent;
   connected: boolean;
+  /** Есть ли куда прислать напоминание; нет поля — сервер не сказал. */
+  canRemind?: boolean;
   conflicts: CalendarConflict[];
   /** 'event' or 'task'; normalized below since older/omitted payloads mean 'event'. */
   kind: CalendarProposalKind;
@@ -71,6 +73,7 @@ export const InlineCalendarProposals = ({ ids, apiPost }: { ids: string[]; apiPo
               data: {
                 event: data.event,
                 connected: !!data.connected,
+                canRemind: typeof data.canRemind === 'boolean' ? data.canRemind : undefined,
                 conflicts: Array.isArray(data.conflicts) ? data.conflicts : [],
                 kind: data.kind === 'task' ? 'task' : 'event',
                 occurrenceCount:
@@ -114,6 +117,7 @@ export const InlineCalendarProposals = ({ ids, apiPost }: { ids: string[]; apiPo
             timezone={entry.data.timezone}
             event={entry.data.event}
             connected={entry.data.connected}
+            canRemind={entry.data.canRemind}
             conflicts={entry.data.conflicts}
             kind={entry.data.kind}
             occurrenceCount={entry.data.occurrenceCount}
