@@ -32,7 +32,7 @@ interface Props {
 
 // Те же границы, что у бэкенда (proposal-accept.ts): за ними правка не принимается.
 const MIN_DURATION_MIN = 5;
-const MAX_DURATION_MIN = 1440;
+const MAX_DURATION_MIN = 20160;
 
 type Status = 'idle' | 'saving' | 'added' | 'error' | 'dismissed';
 
@@ -151,7 +151,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
 }) => {
   const [isConnected, setIsConnected] = useState(connected);
   const [kind, setKind] = useState<CalendarProposalKind>(initialKind ?? 'event');
-  const [datetime, setDatetime] = useState(toDatetimeLocalValue(event.datetime ?? firstAt));
+  const [datetime, setDatetime] = useState(toDatetimeLocalValue(firstAt ?? event.datetime));
   const [durationMin, setDurationMin] = useState(event.durationMin ?? 60);
   const [status, setStatus] = useState<Status>(
     savedStatus === 'accepted' ? 'added' : savedStatus === 'dismissed' ? 'dismissed' : 'idle',
@@ -243,8 +243,8 @@ export const CalendarProposalCard: React.FC<Props> = ({
       ]
         .filter(Boolean)
         .join(' · ')
-    : event.datetime
-      ? `${formatDateShort(event.datetime)} · ${formatTimeShort(event.datetime)}`
+    : seriesStart
+      ? `${formatDateShort(seriesStart)} · ${formatTimeShort(seriesStart)}`
       : 'без срока';
 
   if (!isConnected && status !== 'added') {
