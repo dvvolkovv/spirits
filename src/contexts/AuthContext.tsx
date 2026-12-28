@@ -9,6 +9,7 @@ import { markHasAccount } from '../components/guest/guestStorage';
 import { claimPendingGuestTrial } from '../components/guest/guestClaim';
 import i18n from '../i18n';
 import { resolveLanguage } from '../i18n/languages';
+import { syncTimezone } from '../utils/syncTimezone';
 
 
 interface User {
@@ -235,6 +236,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
               .post('/webhook/profile-update', { language: detected })
               .catch((e) => console.warn('Не удалось сохранить язык в профиль:', e));
           }
+          syncTimezone(profileJson.timezone, (url, body) => apiClient.post(url, body));
 
           setUser((currentUser) => {
             if (requestId !== profileRequestRef.current || !currentUser) return currentUser;

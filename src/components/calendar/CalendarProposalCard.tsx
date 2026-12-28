@@ -8,6 +8,12 @@ import { formatDateTime } from '../../utils/formatters';
 export type { ApiPost, CalendarProposalEvent, CalendarConflict, CalendarProposalKind } from './types';
 
 interface Props {
+  /** id предложения: «Добавить» и «Отклонить» меняют его статус в базе. */
+  id: string;
+  /** Итог из базы: принятое показываем «Добавлено», отклонённое — никак. */
+  status?: string;
+  /** Пояс человека (IANA) — в нём показываем время пересечений. */
+  timezone?: string;
   event: CalendarProposalEvent;
   connected: boolean;
   conflicts: CalendarConflict[];
@@ -37,10 +43,10 @@ const toDatetimeLocalValue = (iso?: string): string => {
   return m ? m[1] : iso;
 };
 
-const formatConflictTime = (iso: string): string => {
+const formatConflictTime = (iso: string, timeZone?: string): string => {
   try {
     return formatDateTime(iso, {
-      timeZone: 'Asia/Yekaterinburg',
+      timeZone,
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',
@@ -57,9 +63,9 @@ const withSeconds = (dt: string): string => {
 };
 
 // --- Series-mode helpers -----------------------------------------------
-// firstAt/lastAt/event.datetime and recurrence.until are all naive
-// Asia/Yekaterinburg wall-clock strings (no offset) per the backend's
-// Global Constraints — display is a straight string slice, no Date/TZ
+// firstAt/lastAt/event.datetime and recurrence.until are all wall-clock
+// strings in the person's own local time (no offset) — display is a straight
+// string slice, no Date/TZ
 // conversion needed (and none wanted: `new Date(naiveIso)` would parse it
 // in the browser's own local timezone, which is a different bug).
 const formatDateShort = (iso: string): string => {
@@ -127,6 +133,9 @@ const formatRecurrence = (r: CalendarRecurrence): string => {
 };
 
 export const CalendarProposalCard: React.FC<Props> = ({
+  id,
+  status: savedStatus,
+  timezone,
   event,
   connected,
   conflicts,
@@ -140,7 +149,9 @@ export const CalendarProposalCard: React.FC<Props> = ({
   const [kind, setKind] = useState<CalendarProposalKind>(initialKind ?? 'event');
   const [datetime, setDatetime] = useState(event.datetime ? toDatetimeLocalValue(event.datetime) : '');
   const [durationMin, setDurationMin] = useState(event.durationMin ?? 60);
-  const [status, setStatus] = useState<Status>('idle');
+  const [status, setStatus] = useState<Status>(
+    savedStatus === 'accepted' ? 'added' : savedStatus === 'dismissed' ? 'dismissed' : 'idle',
+  );
   const [error, setError] = useState<string | null>(null);
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [addedInfo, setAddedInfo] = useState<{ created: number; failed: number } | null>(null);
@@ -154,62 +165,47 @@ export const CalendarProposalCard: React.FC<Props> = ({
   // optional due-time hint, so an empty field never blocks "Добавить".
   const canAdd = !isTask ? datetime.length > 0 : true;
 
+  // Один путь для события, дела и серии: бэкенд переводит предложение в «принято»
+  // и записывает только один раз — вторая вкладка и перезагрузка дубля не дают.
   const handleAdd = async () => {
-    if (!canAdd) return;
+    if (!isSeries && !canAdd) return;
     setStatus('saving');
     setError(null);
+    const edits: Record<string, unknown> = { kind };
+    if (!isSeries) {
+      // null — человек стёр необязательное время у дела.
+      edits.datetime = datetime ? withSeconds(datetime) : null;
+      if (!isTask) edits.durationMin = durationMin;
+    }
+    let r: any;
     try {
-      const body: Record<string, any> = { title: event.title, note: event.note };
-      const path = isTask ? '/webhook/calendar/tasks' : '/webhook/calendar/events';
-      if (isTask) {
-        if (datetime) body.datetime = withSeconds(datetime);
-      } else {
-        body.datetime = withSeconds(datetime);
-        body.durationMin = durationMin;
-      }
-      const r = await apiPost(path, body);
-      if (r?.ok) {
+      r = await apiPost(`/webhook/calendar/proposals/${id}/accept`, edits);
+    } catch (e: any) {
+      r = { error: e?.message };
+    }
+    switch (r?.outcome) {
+      case 'accepted':
+        setAddedInfo({ created: r.created ?? 1, failed: r.failed ?? 0 });
         setStatus('added');
-      } else {
-        setStatus('error');
+        break;
+      case 'already_accepted':
+        setStatus('added');
+        break;
+      case 'already_dismissed':
+        setStatus('dismissed');
+        break;
+      default:
         setError(r?.error || (isTask ? 'Не удалось добавить дело' : 'Не удалось добавить событие'));
-      }
-    } catch (e: any) {
-      setStatus('error');
-      setError(e?.message ?? (isTask ? 'Не удалось добавить дело' : 'Не удалось добавить событие'));
-    }
-  };
-
-  const handleAddSeries = async () => {
-    setStatus('saving');
-    setError(null);
-    try {
-      // Роутим по выбранному типу: ДЕЛО (task) → /calendar/tasks (рекуррентная серия = ОДНА
-      // строка-рутина в «доме дел»), СОБЫТИЕ → /calendar/events. Раньше тут был жёстко
-      // /calendar/events, поэтому «Дело» на повторяющейся карточке всё равно создавало события.
-      const path = isTask ? '/webhook/calendar/tasks' : '/webhook/calendar/events';
-      const r = await apiPost(path, {
-        title: event.title,
-        datetime: event.datetime,
-        note: event.note,
-        recurrence: event.recurrence,
-        dates: event.dates,
-        ...(isTask ? {} : { durationMin: event.durationMin }),
-      });
-      if (r?.ok) {
-        setAddedInfo({ created: r.created ?? 0, failed: r.failed ?? 0 });
-        setStatus('added');
-      } else {
         setStatus('error');
-        setError(r?.error || 'Не удалось добавить серию');
-      }
-    } catch (e: any) {
-      setStatus('error');
-      setError(e?.message ?? 'Не удалось добавить серию');
     }
   };
 
-  const handleDismiss = () => setStatus('dismissed');
+  // Карточку убираем сразу: ждать сеть, чтобы скрыть ненужное, незачем. Не
+  // дошло — после перезагрузки карточка вернётся, и её отклонят ещё раз.
+  const handleDismiss = () => {
+    setStatus('dismissed');
+    Promise.resolve(apiPost(`/webhook/calendar/proposals/${id}/dismiss`, {})).catch(() => undefined);
+  };
 
   // Короткая сводка «когда» для карточки без подключённого календаря: там нет
   // полей редактирования, но пользователь должен видеть, что именно предложено.
@@ -230,7 +226,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
       ? `${formatDateShort(event.datetime)} · ${formatTimeShort(event.datetime)}`
       : 'без срока';
 
-  if (!isConnected) {
+  if (!isConnected && status !== 'added') {
     return (
       <div className="my-3 max-w-md rounded-xl border border-forest-200 bg-white shadow-sm px-4 py-3">
         <div className="flex items-start gap-3">
@@ -376,7 +372,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
               </div>
               <ul className="text-xs text-amber-700 space-y-0.5">
                 {conflicts.map((c, i) => (
-                  <li key={i}>{c.title} ({formatConflictTime(c.at)})</li>
+                  <li key={i}>{c.title} ({formatConflictTime(c.at, timezone)})</li>
                 ))}
               </ul>
             </div>
@@ -400,7 +396,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
         ) : status === 'error' ? (
           <button
             type="button"
-            onClick={isSeries ? handleAddSeries : handleAdd}
+            onClick={handleAdd}
             className="inline-flex items-center gap-1.5 rounded-lg bg-forest-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-forest-700"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -409,7 +405,7 @@ export const CalendarProposalCard: React.FC<Props> = ({
         ) : (
           <button
             type="button"
-            onClick={isSeries ? handleAddSeries : handleAdd}
+            onClick={handleAdd}
             disabled={status === 'saving' || (!isSeries && !canAdd)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-forest-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-forest-700 disabled:opacity-50"
           >

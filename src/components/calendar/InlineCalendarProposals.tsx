@@ -4,7 +4,7 @@
 // the dead T6 `tool_result`/`propose_calendar_event` structural dispatch, which
 // never fires for the real agent path). This component resolves each marker id
 // to its proposal payload via an authorized GET and renders the existing
-// <CalendarProposalCard/> unchanged.
+// <CalendarProposalCard/>.
 //
 // Auth: uses the same `apiClient` Bearer-token client (with auto-refresh on 401)
 // as every other authorized call in this app — see src/components/video/useVideoJobs.ts
@@ -27,6 +27,10 @@ interface ProposalData {
    * them (series only). */
   firstAt?: string;
   lastAt?: string;
+  /** pending | accepted | dismissed — итог из базы, переживает перезагрузку. */
+  status?: string;
+  /** Пояс человека (IANA) — в нём показываем пересечения. */
+  timezone?: string;
 }
 
 // Три отдельных варианта, а не { status: 'loading' | 'error' }: с составным
@@ -75,6 +79,8 @@ export const InlineCalendarProposals = ({ ids, apiPost }: { ids: string[]; apiPo
                     : 1,
                 firstAt: typeof data.firstAt === 'string' ? data.firstAt : undefined,
                 lastAt: typeof data.lastAt === 'string' ? data.lastAt : undefined,
+                status: typeof data.status === 'string' ? data.status : undefined,
+                timezone: typeof data.timezone === 'string' ? data.timezone : undefined,
               },
             },
           }));
@@ -103,6 +109,9 @@ export const InlineCalendarProposals = ({ ids, apiPost }: { ids: string[]; apiPo
         return (
           <CalendarProposalCard
             key={id}
+            id={id}
+            status={entry.data.status}
+            timezone={entry.data.timezone}
             event={entry.data.event}
             connected={entry.data.connected}
             conflicts={entry.data.conflicts}
