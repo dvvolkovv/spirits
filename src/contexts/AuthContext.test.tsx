@@ -29,6 +29,8 @@ vi.mock('../utils/persistentStorage', () => ({ setItemResilient: vi.fn(() => tru
 vi.mock('../services/eventsClient', () => ({ attributeSource: vi.fn() }));
 vi.mock('../components/guest/guestStorage', () => ({ markHasAccount: vi.fn() }));
 vi.mock('../components/guest/guestClaim', () => ({ claimPendingGuestTrial: vi.fn(async () => {}) }));
+// На ноде и в CI пояс — UTC, а его мы нарочно не записываем.
+vi.mock('../utils/uploadLimits', async (original) => ({ ...(await original<object>()), clientTimeZone: () => 'Europe/Moscow' }));
 vi.mock('../i18n', () => ({ default: { language: 'ru', changeLanguage: vi.fn() } }));
 vi.mock('../i18n/languages', () => ({ resolveLanguage: (language: string) => language }));
 
