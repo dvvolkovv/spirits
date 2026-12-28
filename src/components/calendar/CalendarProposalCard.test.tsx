@@ -86,9 +86,57 @@ describe('CalendarProposalCard', () => {
     expect(c.apiPost.mock.calls[0][1]).toMatchObject({ datetime: '2026-07-23T15:00:00' });
   });
 
-  it('календарь не подключён, дата — набором: в сводке дата, а не «без срока»', () => {
-    const c = card({ connected: false, event: { title: 'Созвон', dates: ['2026-07-20T15:00:00'] }, firstAt: '2026-07-20T15:00:00' });
-    expect(c.text()).toContain('20.07 · 15:00');
+  describe('календарь не подключён', () => {
+    const own = { outcome: 'accepted', created: 1, failed: 0, storedIn: 'linkeon', reminder: true };
+
+    it('«Добавить» есть, время можно поправить, а подключить календарь — только предлагаем', async () => {
+      const c = card({ connected: false, canRemind: true }, own);
+      expect(c.text()).toContain('напомню за 30 минут до начала');
+      expect(c.button('Подключить календарь')).toBeDefined();
+      type(c.container.querySelector('input[type="datetime-local"]') as HTMLInputElement, '2026-07-20T16:00');
+      await clickAsync(c.button('Добавить')!);
+      expect(c.apiPost.mock.calls[0]).toEqual(['/webhook/calendar/proposals/p1/accept', { kind: 'event', datetime: '2026-07-20T16:00:00', durationMin: 45 }]);
+      expect(c.text()).toContain('Записано в Linkeon');
+      expect(c.text()).toContain('Напомню за 30 минут до начала');
+    });
+
+    it('дата — набором: она в поле', () => {
+      const c = card({ connected: false, event: { title: 'Созвон', dates: ['2026-07-20T15:00:00'] }, firstAt: '2026-07-20T15:00:00' });
+      expect(c.container.querySelector('input')!.value).toBe('2026-07-20T15:00');
+    });
+
+    it('напомнить некуда — не обещаем, а показываем, где включить уведомления', async () => {
+      const c = card({ connected: false, canRemind: false }, own);
+      const link = () => c.container.querySelector('a[href="/profile?open=notifications"]');
+      expect(c.text()).not.toMatch(/напомню/i);
+      expect(link()).not.toBeNull();
+      await clickAsync(c.button('Добавить')!);
+      expect(c.text()).toContain('Записано в Linkeon');
+      expect(c.text()).not.toMatch(/напомню/i);
+      expect(link()).not.toBeNull();
+    });
+
+    it('делу календарь не нужен — подключать не предлагаем', () => {
+      expect(card({ connected: false, canRemind: true, kind: 'task' }).button('Подключить календарь')).toBeUndefined();
+    });
+  });
+
+  it('дело со временем — после «Добавить» сказано, что напомним', async () => {
+    const c = card({ kind: 'task', canRemind: true }, { outcome: 'accepted', created: 1, failed: 0, reminder: true });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.text()).toContain('Напомню в назначенное время');
+  });
+
+  it('записали, а напоминание не завелось — говорим об этом', async () => {
+    const c = card({ kind: 'task', canRemind: true }, { outcome: 'accepted', created: 1, failed: 0, reminder: false });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.text()).toContain('Напоминание завести не получилось');
+  });
+
+  it('подключённый календарь напоминает сам — от себя ничего не обещаем', async () => {
+    const c = card({ canRemind: true });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.text()).not.toMatch(/напомню|Записано в Linkeon/i);
   });
 
   it('не записалось — причина и «Повторить» тем же адресом', async () => {
