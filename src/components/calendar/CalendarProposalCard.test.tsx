@@ -46,11 +46,34 @@ describe('CalendarProposalCard', () => {
     expect(card({ status: 'dismissed' }).text()).toBe('');
   });
 
-  it('кто-то принял раньше — это «Добавлено», а не ошибка', async () => {
-    const c = card({}, { outcome: 'already_accepted' });
+  it('кто-то принял раньше — это «Добавлено», и время — то, что записано, а не то, что в полях', async () => {
+    const c = card({ event: { ...EVENT, datetime: '2026-07-20T18:00:00' } }, { outcome: 'already_accepted', kind: 'event', event: { ...EVENT, durationMin: 30 } });
     await clickAsync(c.button('Добавить')!);
     expect(c.text()).toContain('Добавлено');
     expect(c.button('Повторить')).toBeUndefined();
+    const [at, min] = [...c.container.querySelectorAll('input')].map((i) => i.value);
+    expect([at, min]).toEqual(['2026-07-20T15:00', '30']);
+  });
+
+  it('«Отклонить» уже записанное — карточка возвращается с «Добавлено», а не прячет событие', async () => {
+    const c = card({}, { outcome: 'already_accepted', kind: 'event', event: EVENT });
+    await clickAsync(c.button('Отклонить')!);
+    expect(c.text()).toContain('Добавлено');
+  });
+
+  it('набор из одной даты — она в поле, вводить заново не нужно', async () => {
+    const c = card({ event: { title: 'Созвон', dates: ['2026-07-20T15:00:00'] }, occurrenceCount: 1, firstAt: '2026-07-20T15:00:00' });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.apiPost.mock.calls[0][1]).toMatchObject({ datetime: '2026-07-20T15:00:00' });
+  });
+
+  it('длительность больше суток — в запросе и на экране одно и то же число', async () => {
+    const c = card();
+    const input = c.container.querySelector('input[type="number"]') as HTMLInputElement;
+    type(input, '2880');
+    await clickAsync(c.button('Добавить')!);
+    expect(c.apiPost.mock.calls[0][1]).toMatchObject({ durationMin: 1440 });
+    expect(input.value).toBe('1440');
   });
 
   it('не записалось — причина и «Повторить» тем же адресом', async () => {

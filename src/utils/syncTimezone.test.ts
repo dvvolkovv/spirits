@@ -18,6 +18,11 @@ describe('пояс браузера в профиль', () => {
     syncTimezone('Europe/Moscow', post);
     expect(post).not.toHaveBeenCalled();
   });
+  it('UTC — это защита от слежки, а не город: не записываем, ассистент спросит', () => {
+    const post = vi.fn(async () => undefined);
+    for (const tz of ['UTC', 'GMT', 'Etc/UTC', 'Etc/GMT-3']) { zone(tz); syncTimezone(null, post); }
+    expect(post).not.toHaveBeenCalled();
+  });
   it('браузер пояса не знает — молчим; сбой запроса наружу не летит', async () => {
     zone(undefined);
     const post = vi.fn(async () => undefined);

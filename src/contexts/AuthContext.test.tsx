@@ -115,6 +115,11 @@ describe('актуальность identity в AuthContext', () => {
     expect(view.container.querySelector('[data-testid="session"]')?.textContent)
       .toBe(`${PHONE_B}|backend-b|user`);
 
+    // Пояс браузера записан в профиль B — и только в него: поздний ответ A запроса не шлёт.
+    const timezoneWrites = () => vi.mocked(apiClient.post).mock.calls.filter(([, body]) => (body as any)?.timezone).length;
+    const written = timezoneWrites();
+    expect(written).toBeGreaterThan(0);
+
     for (const resolve of adminARequests) {
       await actAsync(() => resolve(profileResponse(PHONE_A, 'backend-a', true)));
     }
@@ -122,6 +127,7 @@ describe('актуальность identity в AuthContext', () => {
 
     expect(view.container.querySelector('[data-testid="session"]')?.textContent)
       .toBe(`${PHONE_B}|backend-b|user`);
+    expect(timezoneWrites()).toBe(written);
     view.unmount();
   });
 });

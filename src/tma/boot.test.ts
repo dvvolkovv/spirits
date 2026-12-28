@@ -49,6 +49,7 @@ function makeDeps(overrides: Partial<BootDeps> = {}): BootDeps {
     getProfile: vi.fn().mockResolvedValue([{ profileJson: { profile_data: {} } }]),
     getTelegramLanguage: vi.fn().mockReturnValue(null),
     changeLanguage: vi.fn().mockResolvedValue(undefined),
+    syncTimezone: vi.fn(),
     ...overrides,
   };
 }
@@ -63,6 +64,15 @@ describe('runBoot', () => {
     });
     await runBoot(deps);
     expect(deps.changeLanguage).toHaveBeenCalledWith('ru');
+  });
+
+  it('после входа пояс устройства сверяется с профилем', async () => {
+    const at = (profileJson: unknown) => makeDeps({ getProfile: vi.fn().mockResolvedValue([{ profileJson }]) });
+    for (const [profile, expected] of [[{ timezone: 'Europe/Moscow' }, 'Europe/Moscow'], [{ profile_data: { timezone: 'Asia/Omsk' } }, 'Asia/Omsk'], [{}, null]] as const) {
+      const deps = at(profile);
+      await runBoot(deps);
+      expect(deps.syncTimezone).toHaveBeenCalledWith(expected);
+    }
   });
 
   it('падение запроса профиля не мешает войти', async () => {
