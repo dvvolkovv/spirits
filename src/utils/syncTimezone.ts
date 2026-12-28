@@ -12,6 +12,6 @@ export function syncTimezone(
   if (profileTimezone) return;
   const timezone = clientTimeZone();
   if (!timezone) return;
-  post('/webhook/profile-update', { timezone })
+  Promise.resolve(post('/webhook/profile-update', { timezone }))
     .catch((e) => console.warn('Не удалось сохранить часовой пояс в профиль:', e));
 }
