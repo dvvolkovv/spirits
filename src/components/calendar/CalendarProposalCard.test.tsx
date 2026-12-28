@@ -67,13 +67,28 @@ describe('CalendarProposalCard', () => {
     expect(c.apiPost.mock.calls[0][1]).toMatchObject({ datetime: '2026-07-20T15:00:00' });
   });
 
-  it('длительность больше суток — в запросе и на экране одно и то же число', async () => {
+  it('событие на два дня уходит как предложено; за пределом — в запросе и на экране одно число', async () => {
+    const two = card({ event: { ...EVENT, durationMin: 2880 } });
+    await clickAsync(two.button('Добавить')!);
+    expect(two.apiPost.mock.calls[0][1]).toMatchObject({ durationMin: 2880 });
+
     const c = card();
     const input = c.container.querySelector('input[type="number"]') as HTMLInputElement;
-    type(input, '2880');
+    type(input, '99999');
     await clickAsync(c.button('Добавить')!);
-    expect(c.apiPost.mock.calls[0][1]).toMatchObject({ durationMin: 1440 });
-    expect(input.value).toBe('1440');
+    expect(c.apiPost.mock.calls[0][1]).toMatchObject({ durationMin: 20160 });
+    expect(input.value).toBe('20160');
+  });
+
+  it('повтор на один раз — показываем и пишем день самого повтора, а не день из datetime', async () => {
+    const c = card({ event: { ...EVENT, recurrence: { freq: 'weekly', byDay: ['TH'], count: 1 } }, occurrenceCount: 1, firstAt: '2026-07-23T15:00:00' });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.apiPost.mock.calls[0][1]).toMatchObject({ datetime: '2026-07-23T15:00:00' });
+  });
+
+  it('календарь не подключён, дата — набором: в сводке дата, а не «без срока»', () => {
+    const c = card({ connected: false, event: { title: 'Созвон', dates: ['2026-07-20T15:00:00'] }, firstAt: '2026-07-20T15:00:00' });
+    expect(c.text()).toContain('20.07 · 15:00');
   });
 
   it('не записалось — причина и «Повторить» тем же адресом', async () => {
