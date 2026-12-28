@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+/**
+ * Карточка предложения: статус живёт в базе. Раньше «Добавить» писало событие
+ * напрямую, предложение оставалось ждущим, и после перезагрузки страницы
+ * кнопка снова была активна — то же событие добавляли второй раз.
+ */
+import { describe, it, expect, vi } from 'vitest';
+import { clickAsync, mount, type, visibleText } from '../../test/dom';
+import { CalendarProposalCard } from './CalendarProposalCard';
+
+const EVENT = { title: 'Созвон', datetime: '2026-07-20T15:00:00', durationMin: 45 };
+
+function card(props: Partial<React.ComponentProps<typeof CalendarProposalCard>> = {}, reply: any = { outcome: 'accepted', created: 1, failed: 0 }) {
+  const apiPost = vi.fn(async (_path: string, _body: any) => reply);
+  const m = mount(
+    <CalendarProposalCard id="p1" event={EVENT} connected conflicts={[]} apiPost={apiPost} {...props} />,
+  );
+  const button = (text: string) => [...m.container.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+  return { ...m, apiPost, button, text: () => visibleText(m.container) };
+}
+
+describe('CalendarProposalCard', () => {
+  it('«Добавить» принимает предложение по id, с правками карточки', async () => {
+    const c = card();
+    await clickAsync(c.button('Добавить')!);
+    expect(c.apiPost).toHaveBeenCalledTimes(1);
+    expect(c.apiPost).toHaveBeenCalledWith('/webhook/calendar/proposals/p1/accept', {
+      kind: 'event', datetime: '2026-07-20T15:00:00', durationMin: 45,
+    });
+    expect(c.text()).toContain('Добавлено');
+    expect(c.button('Добавить')).toBeUndefined();
+  });
+
+  it('уже принято (другая вкладка, перезагрузка) — «Добавлено» без кнопок', () => {
+    const c = card({ status: 'accepted' });
+    expect(c.text()).toContain('Добавлено');
+    expect(c.button('Добавить')).toBeUndefined();
+    expect(c.button('Отклонить')).toBeUndefined();
+  });
+
+  it('принято и без подключённого календаря — не просим его подключить', () => {
+    expect(card({ status: 'accepted', connected: false }).text()).not.toContain('Подключить');
+  });
+
+  it('отклонённое не показывается', () => {
+    expect(card({ status: 'dismissed' }).text()).toBe('');
+  });
+
+  it('кто-то принял раньше — это «Добавлено», а не ошибка', async () => {
+    const c = card({}, { outcome: 'already_accepted' });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.text()).toContain('Добавлено');
+    expect(c.button('Повторить')).toBeUndefined();
+  });
+
+  it('не записалось — причина и «Повторить» тем же адресом', async () => {
+    const c = card({}, { outcome: 'failed', error: 'Календарь не подключён' });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.text()).toContain('Календарь не подключён');
+    await clickAsync(c.button('Повторить')!);
+    expect(c.apiPost.mock.calls.map((x) => x[0])).toEqual(Array(2).fill('/webhook/calendar/proposals/p1/accept'));
+  });
+
+  it('сервер не ответил по делу — понятная ошибка, а не вечное «сохраняю»', async () => {
+    const c = card({}, { ok: false, error: 'HTTP 502' });
+    await clickAsync(c.button('Добавить')!);
+    expect(c.text()).toContain('HTTP 502');
+    const lost = card({}, { outcome: 'not_found' });
+    await clickAsync(lost.button('Добавить')!);
+    expect(lost.text()).toContain('Не удалось добавить');
+  });
+
+  it('«Отклонить» запоминается в базе, карточка исчезает сразу — даже без сети', async () => {
+    const c = card();
+    c.apiPost.mockRejectedValue(new Error('offline'));
+    await clickAsync(c.button('Отклонить')!);
+    expect(c.apiPost).toHaveBeenCalledWith('/webhook/calendar/proposals/p1/dismiss', {});
+    expect(c.text()).toBe('');
+  });
+
+  it('серия: уходит только тип, итог — сколько вышло', async () => {
+    const c = card(
+      { event: { ...EVENT, recurrence: { freq: 'daily', count: 5 } }, occurrenceCount: 5, firstAt: '2026-07-20T15:00:00', lastAt: '2026-07-24T15:00:00' },
+      { outcome: 'accepted', created: 4, failed: 1 },
+    );
+    await clickAsync(c.button('Добавить серию')!);
+    expect(c.apiPost).toHaveBeenCalledWith('/webhook/calendar/proposals/p1/accept', { kind: 'event' });
+    expect(c.text()).toContain('Добавлено 4 из 5');
+  });
+
+  it('у дела стёрли время — уходит null, а не прежнее время', async () => {
+    const c = card({ kind: 'task' });
+    const input = c.container.querySelector('input[type="datetime-local"]') as HTMLInputElement;
+    type(input, '');
+    await clickAsync(c.button('Добавить')!);
+    expect(c.apiPost).toHaveBeenCalledWith('/webhook/calendar/proposals/p1/accept', { kind: 'task', datetime: null });
+  });
+
+  it('пересечения показаны в поясе человека', () => {
+    const at = [{ title: 'Обед', at: '2026-07-20T12:00:00Z' }];
+    expect(card({ conflicts: at, timezone: 'Europe/Moscow' }).text()).toContain('15:00');
+    expect(card({ conflicts: at, timezone: 'Asia/Yekaterinburg' }).text()).toContain('17:00');
+  });
+});
