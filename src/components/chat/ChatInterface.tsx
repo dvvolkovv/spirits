@@ -2731,12 +2731,20 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       // выглядеть так же (I2). Отказ по балансу (noTokens) сохраняет прежнее
       // поведение: за пустым ответом открывается окно пополнения.
       if (accumulatedContent.trim() !== '' || noTokens) {
+        // Карточки видео и календаря — по меткам в тексте, как у текстового хода
+        // и у истории. Без этого карточка ответа на файл появлялась бы только
+        // после перезагрузки. Плеер озвучки рисует сама разметка (customMarkdown).
+        const jobIds = extractVideoJobIds(accumulatedContent);
+        const calIds = extractCalendarProposalIds(accumulatedContent);
+        if (jobIds.length > 0) window.dispatchEvent(new CustomEvent('video-job-poll-bump'));
         const assistantMsg: Message = {
           id: assistantMsgId,
           type: 'assistant',
           content: accumulatedContent,
           timestamp: new Date(),
           tokensUsed: lastTokensUsed,
+          inlineJobIds: jobIds.length > 0 ? jobIds : undefined,
+          calendarProposalIds: calIds.length > 0 ? calIds : undefined,
           activity: finishActivity(activity, Date.now()),
         };
         setMessages(prev => [...prev, assistantMsg]);
